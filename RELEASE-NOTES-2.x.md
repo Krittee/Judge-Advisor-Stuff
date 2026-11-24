@@ -21,6 +21,7 @@ Newest first. Each version links to its section below.
 
 | Version | Live on | PR | Merge commit | What |
 |---|---|---|---|---|
+| [2.2.4](#version-224-mark-a-team-for-review) | 2026-11-24 | [#23](https://github.com/Krittee/Judge-Advisor-Stuff/pull/23) | `6899e43` | Judges and the JA can mark a team for review (red) |
 | [2.2.3](#version-223-recall-all-and-the-middle-school-mover) | 2026-11-22 | [#22](https://github.com/Krittee/Judge-Advisor-Stuff/pull/22) | `1a2a8ac` | Recall all; Middle School mover for old data |
 | [2.2.2](#version-222-iq-and-v5rc-middle-school-are-separate-divisions) | 2026-11-22 | [#21](https://github.com/Krittee/Judge-Advisor-Stuff/pull/21) | `09e11c8` | IQ Middle School and V5RC Middle School are separate divisions; desk tabs back |
 | [2.2.1](#version-221-middle-school-shows-once-on-the-awards-desk) | 2026-11-22 | [#20](https://github.com/Krittee/Judge-Advisor-Stuff/pull/20) | `1b32827` | Awards Desk: Middle School shows once (no VEX IQ / V5RC tabs) |
@@ -38,6 +39,21 @@ first numbered 2.2.0 and shipped as 2.1.3. Individual bug fixes are logged in
 `FIXES.md`.
 
 ---
+
+## Version 2.2.4: Mark a team for review
+
+Live 2026-11-24 via PR #23, merged as `6899e43`; version bump `c0f4cd0`.
+
+- **Review mark**: a judge marks a team on their own panel for a second look,
+  with an optional reason (at most 140 characters); never a team they have a
+  conflict with, and they change or clear only their own marks. The JA marks,
+  changes or clears any team's mark. One mark per team. Code `0948176`; red
+  instead of amber `d0e2b8b`.
+- Shown in red: a pennant in the team sheet, an edge on marked Queue rows, and
+  a list on the JA Teams page. Only judges (own panel) and the JA receive marks
+  in `/api/state`; changes go to the JA-only activity log.
+- New `review_marks` table (one row per team, cascades with the team, cleared
+  by the full wipe). Neon Postgres 2137/2137 at `d0e2b8b`.
 
 ## Version 2.2.3: Recall all, and the Middle School mover
 
