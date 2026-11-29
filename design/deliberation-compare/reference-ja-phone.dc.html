@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deliberation compare · A · Scores in the list (chosen) · phone JA · dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Fira+Sans:wght@400;500&amp;display=swap">
+<style>
+.jq{--canvas:oklch(0.165 0.012 265);--surface:oklch(0.205 0.014 265);--ink:oklch(0.955 0.005 265);--muted:oklch(0.670 0.013 265);--line:oklch(0.320 0.016 265);--accent:oklch(0.680 0.140 258);--on-accent:oklch(0.165 0.012 265);--ring:oklch(0.680 0.140 258 / 0.35);--field:oklch(0.180 0.013 265);--field-line:oklch(0.520 0.014 265);--waiting:oklch(0.735 0.185 58);--waiting-ink:oklch(0.240 0.060 58);--enroute:oklch(0.720 0.140 232);--enroute-ink:oklch(0.220 0.050 232);--active:oklch(0.680 0.170 300);--active-ink:oklch(0.220 0.060 300);--done:oklch(0.745 0.140 158);--done-ink:oklch(0.225 0.055 158);--booked:oklch(0.330 0.020 265);--booked-ink:oklch(0.860 0.012 265);--booked-line:oklch(0.440 0.020 265);--waiting-t:oklch(0.735 0.185 58 / 0.12);--waiting-r:oklch(0.735 0.185 58 / 0.45);--active-t:oklch(0.680 0.170 300 / 0.12);--active-r:oklch(0.680 0.170 300 / 0.45);--caution-bg:oklch(0.790 0.150 82 / 0.12);--caution-line:oklch(0.790 0.150 82 / 0.35);--caution-ink:oklch(0.840 0.100 82);--warn:oklch(0.790 0.150 82);--top-t:oklch(0.760 0.130 175 / 0.14);--top-l:oklch(0.760 0.130 175 / 0.40);--top-i:oklch(0.850 0.110 175);--strong-t:oklch(0.780 0.100 210 / 0.14);--strong-l:oklch(0.780 0.100 210 / 0.40);--strong-i:oklch(0.850 0.080 210);--middle-t:oklch(0.800 0.130 88 / 0.14);--middle-l:oklch(0.800 0.130 88 / 0.40);--middle-i:oklch(0.860 0.100 88);--emerging-t:oklch(0.700 0.010 265 / 0.16);--emerging-l:oklch(0.700 0.010 265 / 0.40);--emerging-i:oklch(0.820 0.008 265);--accent-t:oklch(0.680 0.140 258 / 0.14);--good:oklch(0.745 0.140 158);--minor:oklch(0.735 0.185 58);--major:oklch(0.640 0.200 18);--dq:oklch(0.300 0.010 265);--dq-line:oklch(0.440 0.020 265);--sev-ink:oklch(0.165 0.012 265);--hover:oklch(0.245 0.016 265);--lo:oklch(0.800 0.008 265);--scrim:oklch(0.100 0.010 265 / 0.68);--done-quiet:oklch(0.775 0.100 158);--done-t:color-mix(in srgb,var(--done) 14%,transparent);--done-l:color-mix(in srgb,var(--done) 55%,transparent);--danger-tint:oklch(0.555 0.200 18 / 0.14);--danger-line:oklch(0.555 0.200 18 / 0.45);--danger-quiet:oklch(0.760 0.130 18);position:relative;flex:none;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);font-family:'Fira Sans',system-ui,sans-serif;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0}
+button,input{font:inherit;color:inherit}
+.jq *,.jq *::before,.jq *::after{box-sizing:border-box}
+:where(.jq) :is(h1,h2,h3,p,ul,ol,li,blockquote){margin:0;padding:0}
+:where(.jq) :is(ul,ol){list-style:none}
+.jq :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rule{flex:none;height:1px;background:var(--line)}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.av{flex:none;width:28px;height:28px;display:block}
+.av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:22%;box-shadow:0 0 0 2px var(--accent)}
+.who-t{display:flex;flex-direction:column;line-height:1.15}
+.who-t b{font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.who-t span{font-size:12px;color:var(--muted)}
+.top-r{display:flex;align-items:center;gap:2px}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--done-quiet)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--done)}
+.signout{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer}
+.s-good{--c:var(--good);--ci:var(--sev-ink)}
+.s-warn{--c:var(--warn);--ci:var(--sev-ink)}
+.s-minor{--c:var(--minor);--ci:var(--sev-ink)}
+.s-dq{--c:var(--dq);--ci:oklch(0.955 0.005 265);--cb:var(--dq-line)}
+.sp{display:inline-flex;align-items:center;gap:4px;flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--c);border:1px solid var(--cb,var(--c));color:var(--ci);font-size:12px;font-weight:500;white-space:nowrap}
+.sp.sm{height:22px;padding:0 8px}
+.band{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--bl);background:var(--bt);color:var(--bi);font-size:12px;font-weight:500;white-space:nowrap}
+.b-top{--bt:var(--top-t);--bl:var(--top-l);--bi:var(--top-i)}
+.b-strong{--bt:var(--strong-t);--bl:var(--strong-l);--bi:var(--strong-i)}
+.b-middle{--bt:var(--middle-t);--bl:var(--middle-l);--bi:var(--middle-i)}
+.b-emerging{--bt:var(--emerging-t);--bl:var(--emerging-l);--bi:var(--emerging-i)}
+.pn{display:block;flex:none;color:var(--danger-quiet)}
+.rvc{display:inline-flex;align-items:center;gap:5px;flex:none;height:22px;padding:0 8px 0 6px;border-radius:999px;background:var(--danger-tint);border:1px solid var(--danger-line);color:var(--danger-quiet);font-size:12px;font-weight:500;white-space:nowrap}
+.rvbox{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:var(--danger-tint);border:1px solid var(--danger-line);font-size:13px;line-height:1.4}
+.rvbox .h{display:flex;align-items:center;gap:6px;color:var(--danger-quiet);font-weight:500;font-size:12.5px}
+.ptag{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
+.mut{color:var(--muted)}
+.hi{font-weight:700;color:var(--ink)}
+.hi svg{display:inline-block;vertical-align:-2px;margin-left:3px;color:var(--ink)}
+.lo{font-weight:400;color:var(--lo)}
+.winb{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--done);color:var(--done-ink)}
+.prim{display:flex;align-items:center;justify-content:center;width:100%;height:48px;padding:0 12px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-family:Archivo,sans-serif;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 14px;border:1.5px solid var(--field-line);border-radius:12px;background:transparent;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sec{font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:13px;line-height:1.4;color:var(--muted)}
+.fchip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--field-line);background:var(--field);color:var(--ink);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.vseg{display:inline-flex;gap:2px;padding:3px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
+.vseg button{height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.vseg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+/* Judge Advisor wide shell */
+.top{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px}
+.shell{flex:1;min-height:0;display:flex}
+.rail{flex:none;width:224px;display:flex;flex-direction:column;gap:14px;padding:16px 0;background:var(--surface);border-right:1px solid var(--line)}
+.rl{padding:0 20px;margin-bottom:4px;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ri{position:relative;display:flex;align-items:center;gap:12px;height:44px;margin-right:12px;padding:0 12px 0 20px;border-radius:0 10px 10px 0;color:var(--muted);text-decoration:none;font-size:15px;font-weight:500}
+.ri svg{flex:none}
+.ri[aria-current]{background:var(--accent-t);color:var(--ink)}
+.ri[aria-current]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.ri[aria-current] svg{color:var(--accent)}
+.rc{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+.rb{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--waiting);color:var(--waiting-ink);font-size:12px;font-weight:500;line-height:22px;text-align:center}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px;padding:20px 24px 24px;overflow:hidden}
+.main>*{flex:none}
+.tit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;min-height:40px}
+.tit h1{font-family:Archivo,sans-serif;font-weight:700;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.meta{font-size:14px;color:var(--muted)}
+.meta b{font-weight:500;color:var(--ink)}
+.priv{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.fg{display:flex;align-items:center;gap:10px}
+.fg .cl{font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fchips{display:flex;gap:6px}
+.dr{flex:none;width:340px;display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.dr h2{font-family:Archivo,sans-serif;font-weight:700;font-size:26px;line-height:1.1}
+.dr h2 span{display:block;margin-top:2px;font-family:'Fira Sans',sans-serif;font-weight:400;font-size:16px}
+.dst{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;color:var(--muted)}
+.dst b{font-weight:500;color:var(--ink)}
+.qs{display:flex;flex-direction:column;gap:8px}
+.qs li{padding:8px 10px;border-radius:10px;background:var(--field);border:1px solid var(--line);font-size:14px;line-height:1.4}
+.qs li b{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+.also{font-size:13px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);text-align:center}
+.cmpn{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+/* phone shell */
+.ph{width:375px}
+.ptop{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px}
+.menu{flex:none;width:44px;height:44px;margin:0 2px 0 -10px;border:0;border-radius:12px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.sbar{position:relative;flex:none;height:44px;display:flex;align-items:center;gap:10px;padding:0 16px 0 17px;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sbar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.sbar svg{color:var(--accent)}
+.sbar b{font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.sbar .rc{margin-left:auto}
+.mbar{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.mm{display:flex;flex-direction:column;line-height:1;margin-right:2px}
+.mm span{margin-bottom:3px;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mm b{font-family:Archivo,sans-serif;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.01em}
+.pbody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+.pbody>*{flex:none}
+.tabs{flex:none;height:64px;display:flex;background:var(--surface);border-top:1px solid var(--line)}
+.tab{position:relative;flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:500}
+.tab[aria-current]{color:var(--accent)}
+.tab[aria-current]::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.sg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);border:1.5px solid var(--line)}
+.sg button{flex:1;min-width:0;height:44px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.sg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.chs{display:flex;gap:6px;overflow:hidden;margin:0 -16px;padding:0 16px}
+.ch{display:inline-flex;align-items:center;gap:6px;flex:none;height:44px;padding:0 14px;border:1.5px solid var(--field-line);border-radius:999px;background:var(--field);color:var(--ink);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.ch small{font-family:'Fira Sans',sans-serif;font-weight:500;font-size:12px;color:var(--muted)}
+.ch[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ch[aria-pressed="true"] small{color:var(--on-accent)}
+
+.pbody{gap:10px}
+.sg button.s4{font-size:13.5px;padding:0 2px}
+.pc{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.pc.dec{border-color:var(--done-l)}
+.pch{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px}
+.pch h2{flex:1;min-width:0;font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.pch span{font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.pch span.ok{color:var(--done-quiet)}
+.nc{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;min-height:64px;padding:8px 12px 8px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.nc[aria-pressed="true"]{background:var(--accent-t);box-shadow:inset 3px 0 0 var(--accent)}
+.rk{flex:none;display:flex;flex-direction:column;align-items:flex-start;width:40px;line-height:1.1}
+.rk b{font-family:Archivo,sans-serif;font-weight:700;font-size:17px}
+.rk small{font-size:11px;color:var(--muted);white-space:nowrap}
+.nb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.l1{display:flex;align-items:center;gap:6px;min-width:0}
+.l1 .n{flex:none;font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.l1 .nm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:13.5px}
+.l1 .nm .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.l1 .tt{flex:none;font-family:Archivo,sans-serif;font-weight:700;font-size:17px;line-height:1}
+.l1 .tt small{font-family:'Fira Sans',sans-serif;font-weight:400;font-size:12px;color:var(--muted)}
+.l2{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;color:var(--muted)}
+.l2 .sc{flex:none;white-space:nowrap}
+.l2 .bk{margin-left:auto;flex:none;white-space:nowrap;font-size:12px}
+.rvbox{margin-top:2px}
+.qn{font-size:13px;line-height:1.4;color:var(--muted)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:48px;padding:0 10px 0 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--field);color:var(--muted);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.tg .sw{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:var(--field-line)}
+.tg .sw b{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink)}
+.tg.on{border-color:var(--accent);color:var(--ink)}
+.tg.on .sw{background:var(--accent)}
+.tg.on .sw b{left:21px;background:var(--on-accent)}
+
+</style>
+</helmet>
+<div class="jq ph" style="height:1700px" data-theme="dark">
+<header class="ptop"><div class="who"><button type="button" class="menu" aria-label="Sections"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><span class="av"><img src="/avatars/judge-advisor.jpg" alt="" width="28" height="28"></span><span class="who-t"><b>Judge Advisor</b><span>Alex Morgan</span></span></div><div class="top-r"><span class="live"><i aria-hidden="true"></i>Live</span><button type="button" class="signout">Sign out</button></div></header>
+<div class="rule" aria-hidden="true"></div>
+<div class="sbar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5"></path></svg><b>Awards</b><span class="rc">1 of 11 decided</span></div>
+<main class="pbody">
+<h1 class="sr">Awards by award</h1>
+<p class="qn">For the deliberation room: shown on a shared screen with every judge.</p>
+<h2 class="sec">Sort nominees by</h2>
+<div class="sg" role="group" aria-label="Sort nominees by"><button type="button" class="s4" aria-pressed="true">Total</button><button type="button" class="s4" aria-pressed="false">Notebook</button><button type="button" class="s4" aria-pressed="false">Interview</button><button type="button" class="s4" aria-pressed="false">Backing</button></div>
+<button type="button" class="tg" role="switch" aria-checked="false"><span>Show reasons</span><i class="sw" aria-hidden="true"><b></b></i></button>
+<section class="pc" aria-label="Excellence Award"><header class="pch"><h2>Excellence</h2><span>3 nominees</span></header><ul><li><button type="button" class="nc" aria-pressed="false" aria-label="5150Z Sparky, rank 1 of all, 1 in Panel 1, Excellence, total 69 of 76, Top, Good conduct ×2, P1, 2 judges"><span class="rk"><b>#1</b><small>P1 #1</small></span><span class="nb"><span class="l1"><b class="n">5150Z</b><span class="nm"><span class="t">Sparky</span></span><span class="tt">69<small>/76</small></span><span class="band b-top">Top</span></span><span class="l2"><span class="sc">Nb 58 · Int 11</span><span class="sp s-good sm">Good ×2</span><span class="bk">2 judges</span></span></span></button></li><li><button type="button" class="nc" aria-pressed="true" aria-label="8080V Velocity, rank 2 of all, 1 in Panel 2, Excellence, total 62 of 76, Strong, Warning ×1, marked for review, P2, 2 judges"><span class="rk"><b>#2</b><small>P2 #1</small></span><span class="nb"><span class="l1"><b class="n">8080V</b><span class="nm"><span class="t">Velocity</span><svg class="pn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Marked for review"><path d="M6 21V3"></path><path d="M6 4.5l12 5-12 5" fill="currentColor"></path></svg></span><span class="tt">62<small>/76</small></span><span class="band b-strong">Strong</span></span><span class="l2"><span class="sc">Nb 52 · Int 10</span><span class="sp s-warn sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19L12 3.5zM12 10v4.5M12 17.2v.01"></path></svg>Warning ×1</span><span class="bk">2 judges</span></span></span></button></li><li><button type="button" class="nc" aria-pressed="false" aria-label="1108 Circuit Breakers, rank 3 of all, 2 in Panel 1, Excellence, total 58 of 76, Strong, P1, 1 + JA"><span class="rk"><b>#3</b><small>P1 #2</small></span><span class="nb"><span class="l1"><b class="n">1108</b><span class="nm"><span class="t">Circuit Breakers</span></span><span class="tt">58<small>/76</small></span><span class="band b-strong">Strong</span></span><span class="l2"><span class="sc">Nb 48 · Int 10</span><span class="bk">1 + JA</span></span></span></button></li></ul></section><section class="pc" aria-label="Design Award"><header class="pch"><h2>Design</h2><span>3 nominees</span></header><ul><li><button type="button" class="nc" aria-pressed="false" aria-label="8080V Velocity, rank 2 of all, 1 in Panel 2, Design, total 62 of 76, Strong, Warning ×1, marked for review, P2, 1 judge"><span class="rk"><b>#2</b><small>P2 #1</small></span><span class="nb"><span class="l1"><b class="n">8080V</b><span class="nm"><span class="t">Velocity</span><svg class="pn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Marked for review"><path d="M6 21V3"></path><path d="M6 4.5l12 5-12 5" fill="currentColor"></path></svg></span><span class="tt">62<small>/76</small></span><span class="band b-strong">Strong</span></span><span class="l2"><span class="sc">Nb 52 · Int 10</span><span class="sp s-warn sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19L12 3.5zM12 10v4.5M12 17.2v.01"></path></svg>Warning ×1</span><span class="bk">1 judge</span></span></span></button></li><li><button type="button" class="nc" aria-pressed="false" aria-label="1108 Circuit Breakers, rank 3 of all, 2 in Panel 1, Design, total 58 of 76, Strong, P1, 2 judges"><span class="rk"><b>#3</b><small>P1 #2</small></span><span class="nb"><span class="l1"><b class="n">1108</b><span class="nm"><span class="t">Circuit Breakers</span></span><span class="tt">58<small>/76</small></span><span class="band b-strong">Strong</span></span><span class="l2"><span class="sc">Nb 48 · Int 10</span><span class="bk">2 judges</span></span></span></button></li><li><button type="button" class="nc" aria-pressed="false" aria-label="2011A Gear Gremlins, rank 4 of all, 1 in Panel 3, Design, total 53 of 76, Middle, Minor ×1 · SG2, P3, 1 judge"><span class="rk"><b>#4</b><small>P3 #1</small></span><span class="nb"><span class="l1"><b class="n">2011A</b><span class="nm"><span class="t">Gear Gremlins</span></span><span class="tt">53<small>/76</small></span><span class="band b-middle">Middle</span></span><span class="l2"><span class="sc">Nb 44 · Int 9</span><span class="sp s-minor sm">Minor · SG2</span><span class="bk">1 judge</span></span></span></button></li></ul></section><section class="pc dec" aria-label="Think Award"><header class="pch"><h2>Think</h2><span class="ok">Decided</span></header><ul><li><button type="button" class="nc" aria-pressed="false" aria-label="6036D Nuts &amp; Bolts, rank 5 of all, 2 in Panel 2, Think, total 48 of 76, Middle, Good conduct ×1, P2, 2 judges, winner"><span class="rk"><b>#5</b><small>P2 #2</small></span><span class="nb"><span class="l1"><b class="n">6036D</b><span class="nm"><span class="t">Nuts &amp; Bolts</span><span class="winb" role="img" aria-label="Winner"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span><span class="tt">48<small>/76</small></span><span class="band b-middle">Middle</span></span><span class="l2"><span class="sc">Nb 38 · Int 10</span><span class="sp s-good sm">Good ×1</span><span class="bk">2 judges</span></span></span></button></li><li><button type="button" class="nc" aria-pressed="false" aria-label="4410C Robo Rangers, rank – of all, – in Panel 3, Think, total 10 of 12, Strong, P3, 1 judge"><span class="rk"><b>#–</b><small>P3 #–</small></span><span class="nb"><span class="l1"><b class="n">4410C</b><span class="nm"><span class="t">Robo Rangers</span></span><span class="tt">10<small>/12</small></span><span class="band b-strong">Strong</span></span><span class="l2"><span class="sc">Ungraded · Int 10</span><span class="bk">1 judge</span></span></span></button></li></ul></section><section class="pc" aria-label="Build Award"><header class="pch"><h2>Build</h2><span>1 nominee</span></header><ul><li><button type="button" class="nc" aria-pressed="false" aria-label="2011A Gear Gremlins, rank 4 of all, 1 in Panel 3, Build, total 53 of 76, Middle, Minor ×1 · SG2, P3, 2 judges"><span class="rk"><b>#4</b><small>P3 #1</small></span><span class="nb"><span class="l1"><b class="n">2011A</b><span class="nm"><span class="t">Gear Gremlins</span></span><span class="tt">53<small>/76</small></span><span class="band b-middle">Middle</span></span><span class="l2"><span class="sc">Nb 44 · Int 9</span><span class="sp s-minor sm">Minor · SG2</span><span class="bk">2 judges</span></span></span></button></li></ul></section><section class="pc" aria-label="Judges Award"><header class="pch"><h2>Judges</h2><span>2 nominees</span></header><ul><li><button type="button" class="nc" aria-pressed="false" aria-label="1101R Rookies, rank 6 of all, 2 in Panel 3, Judges, total 45 of 76, Middle, P3, 2 judges"><span class="rk"><b>#6</b><small>P3 #2</small></span><span class="nb"><span class="l1"><b class="n">1101R</b><span class="nm"><span class="t">Rookies</span></span><span class="tt">45<small>/76</small></span><span class="band b-middle">Middle</span></span><span class="l2"><span class="sc">Nb 36 · Int 9</span><span class="bk">2 judges</span></span></span></button></li><li><button type="button" class="nc" aria-pressed="false" aria-label="7700B Byte Me, rank 7 of all, 3 in Panel 2, Judges, total 24 of 76, Emerging, P2, 1 judge"><span class="rk"><b>#7</b><small>P2 #3</small></span><span class="nb"><span class="l1"><b class="n">7700B</b><span class="nm"><span class="t">Byte Me</span></span><span class="tt">24<small>/76</small></span><span class="band b-emerging">Emerging</span></span><span class="l2"><span class="sc">Nb 16 · Int 8</span><span class="bk">1 judge</span></span></span></button></li></ul></section><section class="pc" aria-label="Inspire Award"><header class="pch"><h2>Inspire</h2><span>1 nominee</span></header><ul><li><button type="button" class="nc" aria-pressed="false" aria-label="7700B Byte Me, rank 7 of all, 3 in Panel 2, Inspire, total 24 of 76, Emerging, P2, 2 judges"><span class="rk"><b>#7</b><small>P2 #3</small></span><span class="nb"><span class="l1"><b class="n">7700B</b><span class="nm"><span class="t">Byte Me</span></span><span class="tt">24<small>/76</small></span><span class="band b-emerging">Emerging</span></span><span class="l2"><span class="sc">Nb 16 · Int 8</span><span class="bk">2 judges</span></span></span></button></li></ul></section><section class="pc" aria-label="Sportsmanship Award"><header class="pch"><h2>Sportsmanship</h2><span>2 nominees</span></header><ul><li><button type="button" class="nc" aria-pressed="false" aria-label="5150Z Sparky, rank 1 of all, 1 in Panel 1, Sportsmanship, total 69 of 76, Top, Good conduct ×2, Ref, Good ×2"><span class="rk"><b>#1</b><small>P1 #1</small></span><span class="nb"><span class="l1"><b class="n">5150Z</b><span class="nm"><span class="t">Sparky</span></span><span class="tt">69<small>/76</small></span><span class="band b-top">Top</span></span><span class="l2"><span class="sc">Nb 58 · Int 11</span><span class="sp s-good sm">Good ×2</span><span class="bk">Referees</span></span></span></button></li><li><button type="button" class="nc" aria-pressed="false" aria-label="6036D Nuts &amp; Bolts, rank 5 of all, 2 in Panel 2, Sportsmanship, total 48 of 76, Middle, Good conduct ×1, P2, 1 judge"><span class="rk"><b>#5</b><small>P2 #2</small></span><span class="nb"><span class="l1"><b class="n">6036D</b><span class="nm"><span class="t">Nuts &amp; Bolts</span></span><span class="tt">48<small>/76</small></span><span class="band b-middle">Middle</span></span><span class="l2"><span class="sc">Nb 38 · Int 10</span><span class="sp s-good sm">Good ×1</span><span class="bk">1 judge</span></span></span></button></li></ul></section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":375,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
