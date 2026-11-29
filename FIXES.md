@@ -48,7 +48,7 @@ A judge's feedback: when deliberating on an award, the Judge Advisor's By award 
 - Toolbar, By award only: "Sort nominees by" (Total to start, Notebook, Interview, Backing) and a "Show reasons" toggle (off to start), both kept for the session. The winner stays first and an unscored team goes last. Show reasons lists each nominator's reason under the row (the Judge Advisor's included, none for a nomination without one).
 - A note under the title: "For the deliberation room: shown on a shared screen with every judge." Each card gets one header row of column labels.
 - Side panel: "Rank 2 of all · 1 in Panel 2" and the review mark, read-only (it is set and cleared on the Teams tab).
-- Layout: a row lays itself out by the width of its own list item (CSS container query at 37.5em): one line with fixed columns in a wide card, two lines on a phone, in half of a Blended block or beside the side panel. By award is now one column from 1024px (it was two), so the columns line up across cards. Works in Standard and Blended (`awardBody` → `nomineeRows`, changed once).
+- Layout: a row lays itself out by the width of its own list item (CSS container query at 640px): one line with fixed columns (name never under 112px, panel tag dropped, the rank cell says it) in a wide card, two lines on a phone, in half of a Blended block or beside the side panel. By award is now one column from 1024px (it was two), so the columns line up across cards. Works in Standard and Blended (`awardBody` → `nomineeRows`, changed once).
 - Spec and reference boards: `design/deliberation-compare/`.
 
 ### Testing
