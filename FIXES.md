@@ -4,6 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
+| 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`, `173561e` | Not yet (browser check pending) | Local, not released |
 | 2026-11-24 | [Mark a team for review (2.2.4)](#mark-a-team-for-review-224-2026-11-24) | `0948176`, `d0e2b8b` | Not yet (simulator only) | Live in 2.2.4 (PR #23, 2026-11-24) |
 | 2026-11-22 | [Teams: move old plain Middle School to IQ or V5RC](#teams-move-old-plain-middle-school-to-iq-or-v5rc-2026-11-22) | `5190f9d`..`1dd7b05` | Not yet (375 preview only) | Live in 2.2.3 (PR #22, 2026-11-22) |
 | 2026-11-22 | [Awards: Recall all](#awards-recall-all-2026-11-22) | `6eae9c9` | Not yet (375 preview only) | Live in 2.2.3 (PR #22, 2026-11-22) |
@@ -31,6 +32,32 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 | 2026-10-31 | [Referee console scrolls the whole page on iPhone Safari](#referee-console-scrolls-the-whole-page-on-iphone-safari-2026-10-31) | `4415991` | Not yet | Live in 2.0.1 |
 | 2026-10-31 | [Referee Today tab: show only today's flags](#referee-today-tab-show-only-todays-flags-2026-10-31) | `e465303` | Yes | Live in 2.0.1 |
 | 2026-10-31 | [JA phone Sections sheet was empty](#ja-phone-sections-sheet-was-empty-2026-10-31) | `cfd7eb5` | Yes | Live in 2.0.1 |
+
+---
+
+## Awards: compare scores in the nominee lists (2.2.5) (2026-11-29)
+
+### Problem / request
+
+A judge's feedback: when deliberating on an award, the Judge Advisor's By award list showed only the team name, panel tag and "2 judges". Scores, referee flags and the review mark were in the side panel, one team at a time, so the judges could not compare nominees on one screen.
+
+### Fix
+
+- By award (Judge Advisor only; no API, `/api/state` or judge screen changes). Each nominee row now shows the rank among the teams the award is decided over (big) and the rank in the team's own panel (small, "P2 · 1"), Notebook, Interview, Total /76 (or /12 for an Ungraded notebook) with its band, the referee flag chips and the red review pennant. A row's aria-label gains the ranks, total, band, flags and "marked for review".
+- Ranks: the division in Standard; in Blended the division for a per-division award and every team for a whole-event award. The Scores tab's own rank is event-wide, so it is not reused. Not scored, or no panel: "–". Ties follow the ranking (team number).
+- Toolbar, By award only: "Sort nominees by" (Total to start, Notebook, Interview, Backing) and a "Show reasons" toggle (off to start), both kept for the session. The winner stays first and an unscored team goes last. Show reasons lists each nominator's reason under the row (the Judge Advisor's included, none for a nomination without one).
+- A note under the title: "For the deliberation room: shown on a shared screen with every judge." Each card gets one header row of column labels.
+- Side panel: "Rank 2 of all · 1 in Panel 2" and the review mark, read-only (it is set and cleared on the Teams tab).
+- Layout: a row lays itself out by the width of its own list item (CSS container query at 37.5em): one line with fixed columns in a wide card, two lines on a phone, in half of a Blended block or beside the side panel. By award is now one column from 1024px (it was two), so the columns line up across cards. Works in Standard and Blended (`awardBody` → `nomineeRows`, changed once).
+- Spec and reference boards: `design/deliberation-compare/`.
+
+### Testing
+
+New logic tests for the rank helper (division vs panel vs whole event, unscored and no panel, ties), the sort (each key, winner first, unscored last), the reason lines and the row's words; component tests for the row, the controls, the reasons, the header row, the side panel, Blended and the styles. Existing awards tests updated for the new row markup. Not yet browser-checked at 1280 and 375.
+
+### Commit / status
+
+`e10a988` (helpers), `173561e` (UI) on `claude/deliberation-compare-f6648d`. Local, not released.
 
 ---
 
