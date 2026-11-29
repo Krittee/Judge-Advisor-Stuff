@@ -4,14 +4,14 @@ import { readFileSync } from "node:fs";
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { AwardLists, AwardsBoard, MatrixView, NomineePanel, ViewToggle } from "../src/components/admin/AwardsTab";
-import { ALL_PANELS, buildAwardPanels, buildMatrix, detailFor, hiddenNote, nominationsIn, winnersOf, type Detail, type Sel, type View } from "../src/components/admin/awardsLogic";
+import { AwardLists, AwardsBoard, CompareControls, MatrixView, NomineePanel, ViewToggle } from "../src/components/admin/AwardsTab";
+import { ALL_PANELS, buildAwardPanels, buildMatrix, detailFor, hiddenNote, nominationsIn, winnersOf, type Detail, type Sel, type SortKey, type View } from "../src/components/admin/awardsLogic";
 import { withRanks } from "../src/components/admin/scoresLogic";
 import { rankTeams } from "../src/lib/ranking";
 import { rubrics } from "../src/lib/rubrics";
-import type { AppState, AwardsAdminView, FlagRow, ReleasedView } from "../src/lib/types";
+import type { AppState, AwardsAdminView, FlagRow, ReleasedView, ReviewMark } from "../src/lib/types";
 import {
-  adminNom, at, awards, breakers, byteMe, divisions, gearGrinders, hexAppeal, labRats, MS, nominations, panels, quiet, release, team, teams, torque, win, winners, HS,
+  adminNom, at, awards, breakers, byteMe, divisions, gearGrinders, hexAppeal, labRats, monitors, MS, nominations, panels, quiet, release, team, teams, torque, win, winners, HS,
 } from "./adminAwards.fixtures";
 
 /* The Judge Advisor Awards board, rendered to markup. Behaviour that needs a
@@ -64,12 +64,12 @@ const conductFlags = [
 ];
 const excellence7700B: Sel = { awardId: "excellence", teamId: byteMe.id };
 
-function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; division?: string; panelId?: string; view?: View; sel?: Sel | null; wide?: boolean; busy?: boolean; rows?: typeof rows; flags?: FlagRow[] } = {}) {
+function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; division?: string; panelId?: string; view?: View; sel?: Sel | null; wide?: boolean; busy?: boolean; rows?: typeof rows; flags?: FlagRow[]; sort?: SortKey; reasons?: boolean; marks?: ReviewMark[] } = {}) {
   return renderToStaticMarkup(
     <AwardsBoard
       data={over.data ?? data}
       released={over.released}
-      state={over.flags ? { ...state, flags: over.flags } : state}
+      state={{ ...state, ...(over.flags ? { flags: over.flags } : {}), ...(over.marks ? { reviewMarks: over.marks } : {}) }}
       rows={over.rows ?? rows}
       rubricList={rubricList}
       division={over.division ?? MS}
@@ -78,6 +78,8 @@ function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; d
       onPanel={noop}
       view={over.view ?? "matrix"}
       onView={noop}
+      sort={over.sort}
+      reasons={over.reasons}
       sel={over.sel === undefined ? null : over.sel}
       onSelect={noop}
       wide={over.wide}
@@ -221,20 +223,22 @@ test("a nominee row: number, name, a caution when the team has another award, it
   const m = board({ view: "award" });
   const rowsOf = (name: string) => [...sections(m).find((s) => s.name === `${name} Award`)!.body.matchAll(/<li><button[\s\S]*?<\/button><\/li>/g)].map((r) => r[0]);
   const [first, second] = rowsOf("Excellence");
-  assert.match(first, /aria-label="7700B Byte Me, Excellence, 2 judges"><b>7700B<\/b><span class="ja-aw-nm">Byte Me<\/span><span class="ja-aw-ptag">P2<\/span><span class="ja-aw-jc">2 judges<\/span><\/button>/);
-  assert.match(second, /aria-label="5150Z Gear Grinders, Excellence, 1 judge, Already has Amaze"><b>5150Z<\/b>/);
+  assert.match(first, /aria-label="7700B Byte Me, Excellence, rank 1 of all, 1 in Panel 2, [^"]*, 2 judges"/);
+  assert.match(first, /<b>7700B<\/b><span class="ja-aw-nm"><span class="ja-aw-n1">Byte Me<\/span><\/span>/);
+  assert.match(first, /<span class="ja-aw-bk"><span class="ja-aw-ptag">P2<\/span>2 judges<\/span><\/span><\/span><\/button>/);
+  assert.match(second, /aria-label="5150Z Gear Grinders, Excellence, not ranked, not scored, 1 judge, Already has Amaze"><span class="ja-aw-rk">/);
   assert.match(second, /<span class="ja-aw-cau" title="Already has Amaze"><svg/);
-  assert.match(second, /<span class="ja-aw-jc">1 judge<\/span><\/button>/);
+  assert.match(second, /<span class="ja-aw-bk"><span class="ja-aw-ptag">P3<\/span>1 judge<\/span>/);
   const [winner] = rowsOf("Design");
-  assert.match(winner, /<button type="button" class="ja-aw-nr ja-aw-won" aria-pressed="false" aria-label="2088C Lab Rats, Design, winner">/);
-  assert.match(winner, /<span class="ja-aw-win"><svg[^>]*><path d="M5 12.5l4.5 4.5L19 7.5"><\/path><\/svg>Winner<\/span><\/button>/);
+  assert.match(winner, /<button type="button" class="ja-aw-nr ja-aw-won ja-aw-cmp" aria-pressed="false" aria-label="2088C Lab Rats, Design, not ranked, not scored, winner">/);
+  assert.match(winner, /<span class="ja-aw-win"><svg[^>]*><path d="M5 12.5l4.5 4.5L19 7.5"><\/path><\/svg>Winner<\/span>/);
   assert.equal(rowsOf("Think")[0].includes("ja-aw-win"), true);
   assert.equal(rowsOf("Excellence").some((r) => r.includes("ja-aw-win")), false, "no winner, no chip");
 });
 
 test("the selected row is pressed in its own award's list only", () => {
   const m = board({ view: "award", sel: excellence7700B });
-  assert.deepEqual([...m.matchAll(/aria-pressed="true" aria-label="([^"]+)"/g)].map((c) => c[1]), ["7700B Byte Me, Excellence, 2 judges"]);
+  assert.deepEqual([...m.matchAll(/aria-pressed="true" aria-label="([^"]+)"/g)].map((c) => c[1]), [`7700B Byte Me, Excellence, rank 1 of all, 1 in Panel 2, total ${rows.find((r) => r.team.id === byteMe.id)!.total} of 76, Middle, Good conduct ×1, 2 judges`]);
   assert.equal(m.match(/aria-pressed="true" aria-label/g)?.length, 1, "one row, in one list");
 });
 
@@ -260,8 +264,14 @@ test("the toggle swaps the views: the matrix is a table, By award is a panel per
   assert.match(matrix, /aria-pressed="true">Matrix<\/button>/);
   assert.match(lists, /aria-pressed="true">By award<\/button>/);
   // Same title, same filters, same panel region either way.
-  const head = (m: string) => m.slice(0, m.indexOf('<div class="ja-aw-cols">'));
-  assert.equal(head(matrix).replace(/aria-pressed="(true|false)">(Matrix|By award)/g, ""), head(lists).replace(/aria-pressed="(true|false)">(Matrix|By award)/g, ""));
+  // (By award adds the sort control and the deliberation note.)
+  const head = (m: string) =>
+    m
+      .slice(0, m.indexOf('<div class="ja-aw-cols">'))
+      .replace(/aria-pressed="(true|false)">(Matrix|By award)/g, "")
+      .replace(/<div class="ja-aw-cmpc">[\s\S]*?Show reasons<\/button><\/div>/, "")
+      .replace(/<p class="ja-aw-room">[^<]*<\/p>/, "");
+  assert.equal(head(matrix), head(lists));
 });
 
 test("both views open the same side panel on the same nominee", () => {
@@ -406,7 +416,7 @@ test("a judge can withdraw after a winner is set: the winner keeps its row, its 
   assert.match(matrix, /<span class="ja-aw-sub ja-aw-has">Has Design<\/span>/);
   // By award it is listed with no judges left, still the winner.
   const lists = board({ data: left, view: "award" });
-  assert.match(lists, /aria-label="2088C Lab Rats, Design, winner"[\s\S]*?<span class="ja-aw-jc">Withdrawn<\/span><span class="ja-aw-win">/);
+  assert.match(lists, /aria-label="2088C Lab Rats, Design, not ranked, not scored, winner"[\s\S]*?<span class="ja-aw-win">[\s\S]*?<span class="ja-aw-bk"><span class="ja-aw-ptag">P3<\/span>Withdrawn<\/span>/);
   // Its panel opens with nothing to quote, and can still be cleared.
   const p = aside(board({ data: left, sel: { awardId: "design", teamId: labRats.id } }));
   assert.match(p, /No judge is nominating 2088C for Design any more\./);
@@ -516,12 +526,13 @@ test("By award: a Good conduct team's row says so in green in place of judges, a
   assert.match(spt, /<span class="ja-aw-cst">2 nominees<\/span>/);
   const rowsOf = [...spt.matchAll(/<li><button[\s\S]*?<\/button><\/li>/g)].map((r) => r[0]);
   assert.equal(rowsOf.length, 2);
-  assert.match(rowsOf[0], /aria-label="9882K Torque Titans, Sportsmanship, 1 judge, Good conduct ×2"><b>9882K<\/b>/);
-  assert.match(rowsOf[0], /<span class="ja-aw-jc">1 judge, <span class="ja-aw-good">Good conduct ×2<\/span><\/span>/);
-  assert.match(rowsOf[1], /aria-label="1111Q Quiet Ones, Sportsmanship, Good conduct ×3"><b>1111Q<\/b><span class="ja-aw-nm">Quiet Ones<\/span><span class="ja-aw-ptag">P2<\/span><span class="ja-aw-jc"><span class="ja-aw-good">Good conduct ×3<\/span><\/span><\/button>/);
+  assert.match(rowsOf[0], /aria-label="9882K Torque Titans, Sportsmanship, not ranked, not scored, Good conduct ×2, 1 judge, Good conduct ×2"/);
+  assert.match(rowsOf[0], /<span class="ja-aw-bk"><span class="ja-aw-ptag">P2<\/span>1 judge, <span class="ja-aw-good">Good conduct ×2<\/span><\/span>/);
+  assert.match(rowsOf[1], /aria-label="1111Q Quiet Ones, Sportsmanship, not ranked, not scored, Good conduct ×3, Good conduct ×3"/);
+  assert.match(rowsOf[1], /<span class="ja-aw-bk"><span class="ja-aw-ptag">P2<\/span><span class="ja-aw-good">Good conduct ×3<\/span><\/span>/);
   assert.doesNotMatch(rowsOf[1], /judge/, "no judges to count");
   // No other award carries it.
-  assert.doesNotMatch(sections(m).filter((s) => s.name !== "Sportsmanship Award").map((s) => s.body).join(""), /Good conduct/);
+  assert.doesNotMatch(sections(m).filter((s) => s.name !== "Sportsmanship Award").map((s) => s.body).join(""), /class="ja-aw-good"/);
   // Without two flags Sportsmanship is the judge's alone.
   assert.match(sections(board({ view: "award" })).find((s) => s.name === "Sportsmanship Award")!.body, /<span class="ja-aw-cst">1 nominee<\/span>/);
 });
@@ -621,10 +632,10 @@ test("the Judge Advisor's nomination counts on the board: the header, the row's 
   const m = board({ view: "award", data: withJa });
   const rowsOf = (name: string) => [...sections(m).find((x) => x.name === `${name} Award`)!.body.matchAll(/<li><button[\s\S]*?<\/button><\/li>/g)].map((r) => r[0]);
   const [first, second, third] = rowsOf("Excellence");
-  assert.match(first, /aria-label="7700B Byte Me, Excellence, 2 judges · Judge Advisor"/);
-  assert.match(first, /<span class="ja-aw-jc">2 judges · JA<\/span>/);
-  assert.match(second, /aria-label="1111Q Quiet Ones, Excellence, Judge Advisor"/, "level with a single judge's, then by number");
-  assert.match(second, /<span class="ja-aw-ptag">P2<\/span><span class="ja-aw-jc">JA<\/span>/, "its team's panel, since the Judge Advisor has none");
+  assert.match(first, /aria-label="7700B Byte Me, Excellence, [^"]*2 judges · Judge Advisor"/);
+  assert.match(first, /<span class="ja-aw-bk"><span class="ja-aw-ptag">P2<\/span>2 judges · JA<\/span>/);
+  assert.match(second, /aria-label="1111Q Quiet Ones, Excellence, [^"]*, Judge Advisor"/, "level with a single judge's, then by number");
+  assert.match(second, /<span class="ja-aw-bk"><span class="ja-aw-ptag">P2<\/span>JA<\/span>/, "its team's panel, since the Judge Advisor has none");
   assert.match(third, /5150Z/);
   assert.ok(bodyRows(board({ data: withJa })).includes("1111Q"), "and a row in the matrix");
   assert.doesNotMatch(board({ view: "award" }), /JA\b/, "nothing of it without one");
@@ -827,9 +838,9 @@ test("only the matrix's box scrolls sideways, with the team column held in place
   assert.match(phone, /\.ja-aw-mx \.ja-aw-tm \{[^}]*position: sticky; left: 0;[^}]*background: var\(--surface\)/);
   assert.match(wide, /\.ja-aw-mx \{ overflow: auto; scrollbar-width: thin; \}/);
   assert.match(wide, /\.ja-aw-mx table \{ min-width: calc\(212px \+ var\(--n\) \* 40px\); \}/);
-  // By award is one column on a phone and two from 1024px; the panel is a column only there.
+  // By award is one column, on a phone and from 1024px alike (a row's scores and flags need the width, and a row lays itself out by its own width); the panel is a column from 1024px only.
   assert.match(phone, /\.ja-aw-aps \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(wide, /\.ja-aw-aps \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+  assert.doesNotMatch(wide, /\.ja-aw-aps \{/);
   assert.match(phone, /\.ja-aw-cols \{[^}]*flex-direction: column/);
   assert.match(wide, /\.ja-aw-cols \{ flex-direction: row;/);
   assert.match(phone, /\.ja-aw-sheet \.ja-aw-dr \{[^}]*overflow-y: auto;[^}]*border: 0/);
@@ -1019,4 +1030,156 @@ test("the Marketing styles live in the Awards block, with the touch sizes, no mo
   assert.match(block, /\.ja-aw-cwarn \{[^}]*color: var\(--caution-quiet\)/, "Marketing had is caution");
   assert.match(block, /\.ja-aw-lockn \{/);
   assert.doesNotMatch(block, /transition|animation/);
+});
+
+/* ---- compare: scores, ranks, flags, the review mark and reasons beside each nominee (2.2.5) ------------------- */
+
+/** Every criterion of the rubric marked `mark`, for one team. */
+const markedFor = (t: { id: string; panel_id: string | null }, rubric: typeof notebook, mark: number) => {
+  const values: Record<string, number> = {};
+  rubric.sections.forEach((s) => s.criteria.forEach((c) => (values[c.id] = mark)));
+  return { id: `s-${rubric.id}-${t.id}`, team_id: t.id, rubric_id: rubric.id, values, total: Object.values(values).reduce((a, b) => a + b, 0), scored_by: "Sam", panel_id: t.panel_id, updated_at: "2026-10-20T09:00:00Z" };
+};
+// 7700B (Panel 2): strong notebook, short interview. 5150Z (Panel 3): the other way about, a lower total. 9000H (High School) outscores both, so the event-wide ranks differ from the division's.
+const cmpRows = withRanks(
+  rankTeams(
+    teams,
+    [markedFor(byteMe, notebook, 2), markedFor(byteMe, interview, 1), markedFor(gearGrinders, notebook, 1), markedFor(gearGrinders, interview, 2), markedFor(monitors, notebook, 4), markedFor(monitors, interview, 4)],
+    rubricList,
+    categories,
+  ),
+);
+const cmpOf = (id: string) => cmpRows.find((r) => r.team.id === id)!;
+const partsOf = (id: string) => cmpOf(id).perRubric.map((s) => s.total);
+const reviewMark: ReviewMark = { team_id: byteMe.id, reason: "Interview ran short.", set_by: "Sam Rivera", set_by_role: "judge", set_at: "2026-10-20T10:30:00.000Z" };
+const cmpFlags = [flag(byteMe, "warning"), flag(byteMe, "good")];
+const listOf = (m: string, name: string) => [...sections(m).find((s) => s.name === `${name} Award`)!.body.matchAll(/<li><button[\s\S]*?<\/button>(?:<div class="ja-aw-why">[\s\S]*?<\/div>)?<\/li>/g)].map((r) => r[0]);
+const numbers = (m: string, name: string) => listOf(m, name).map((r) => r.match(/<b>(\w+)<\/b>/)![1]);
+
+test("a nominee row compares: the division rank and the panel rank, Notebook, Interview, Total with its band, the referee flags and the review pennant", () => {
+  const m = board({ view: "award", rows: cmpRows, flags: cmpFlags, marks: [reviewMark] });
+  const [first, second] = listOf(m, "Excellence");
+  const byte = cmpOf(byteMe.id);
+  // 9000H is High School, so in Middle School 7700B is first, though it is second to 9000H in the event.
+  assert.match(first, /<span class="ja-aw-rk"><span class="ja-aw-r1">1<\/span><small>P2 · 1<\/small><\/span>/);
+  assert.match(second, /<span class="ja-aw-rk"><span class="ja-aw-r1">2<\/span><small>P3 · 1<\/small><\/span>/);
+  const [nb, int] = [byte.perRubric.find((s) => s.rubric_id === "notebook")!.total, byte.perRubric.find((s) => s.rubric_id === "interview")!.total];
+  assert.match(first, new RegExp(`<span class="ja-aw-v"><i>Nb </i>${nb}</span><span class="ja-aw-v ja-aw-vi"><i>Int </i>${int}</span>`));
+  assert.match(first, new RegExp(`<span class="ja-aw-tt">${byte.total}<small>/76</small></span><span class="ja-aw-bn"><span class="jg-band[^"]*">[A-Za-z]+</span></span>`));
+  // Referee flags are the chips the rest of the console draws (worst first), and the red pennant is the 2.2.4 one.
+  assert.match(first, /<span class="ja-aw-fc"><span class="inline-flex[^"]*"><span title="Warning"[^>]*>Warning<\/span><span title="Good conduct"[^>]*>Good<\/span><\/span><\/span>/);
+  assert.match(first, /<svg class="rv-pn" width="14" height="14"[^>]*role="img" aria-label="Marked for review">/);
+  assert.match(first, /aria-label="7700B Byte Me, Excellence, rank 1 of all, 1 in Panel 2, total \d+ of 76, [A-Za-z]+, Warning ×1, Good conduct ×1, marked for review, 2 judges"/);
+  // No mark, no pennant: another team's row has none.
+  assert.doesNotMatch(second, /Marked for review/);
+});
+
+test("a nominee with no score says so, with dashes in place of the ranks and no band", () => {
+  const m = board({ view: "award", rows: cmpRows });
+  const winnerRow = listOf(m, "Design")[0];
+  assert.match(winnerRow, /<span class="ja-aw-r1">–<\/span><small>–<\/small>/);
+  assert.match(winnerRow, /<span class="ja-aw-tt"><i>not scored<\/i><\/span><\/span>/);
+  assert.doesNotMatch(winnerRow, /jg-band/);
+  assert.match(winnerRow, /<i>Nb <\/i>–<\/span><span class="ja-aw-v ja-aw-vi"><i>Int <\/i>–<\/span>/);
+  assert.match(winnerRow, /aria-label="2088C Lab Rats, Design, not ranked, not scored, winner"/);
+});
+
+test("the rank is among the teams the award is decided over: the division, not the event", () => {
+  assert.deepEqual(cmpRows.filter((r) => r.scored).map((r) => r.team.number), ["9000H", "7700B", "5150Z"]);
+  assert.equal(cmpOf(byteMe.id).rank, 2, "event-wide 7700B is second");
+  assert.match(listOf(board({ view: "award", rows: cmpRows }), "Excellence")[0], /<span class="ja-aw-r1">1<\/span>/, "and first in its division");
+});
+
+test("Sort nominees by: Total is the start; Notebook, Interview and Backing reorder each card, and the winner stays first with the unscored last", () => {
+  const order = (sort?: SortKey) => numbers(board({ view: "award", rows: cmpRows, sort }), "Excellence");
+  assert.deepEqual(partsOf(byteMe.id).length, 2);
+  assert.deepEqual(order(), ["7700B", "5150Z"], "Total: 38 over 28");
+  assert.deepEqual(order("notebook"), ["7700B", "5150Z"]);
+  assert.deepEqual(order("interview"), ["5150Z", "7700B"], "5150Z's interview is the better one");
+  assert.deepEqual(order("backing"), ["7700B", "5150Z"], "two judges over one");
+  // Design: 2088C holds it and has no score; 7700B has one. The winner is first under every key.
+  for (const sort of ["total", "notebook", "interview", "backing"] as const) assert.deepEqual(numbers(board({ view: "award", rows: cmpRows, sort }), "Design"), ["2088C", "7700B"], sort);
+  // A scored team sorts ahead of an unscored one, whatever the board's own order.
+  assert.deepEqual(numbers(board({ view: "award", rows: cmpRows, sort: "total" }), "Innovate"), ["5150Z", "6060R"], "the scored team ahead of the unscored one");
+});
+
+test("Show reasons: off until it is turned on, then one line per nominator under each row with reasons, and nothing for a nomination without one", () => {
+  const off = board({ view: "award", rows: cmpRows });
+  assert.doesNotMatch(off, /ja-aw-why/);
+  const on = board({ view: "award", rows: cmpRows, reasons: true });
+  const [first, second] = listOf(on, "Excellence");
+  assert.match(first, /<div class="ja-aw-why"><p><b>Sam Rivera<\/b> “Top notebook, and strong in every match\.”<\/p><p><b>Priya Nair<\/b> “Every entry names who did the work\.”<\/p><\/div><\/li>$/);
+  assert.doesNotMatch(second, /ja-aw-why/, "Gear Grinders' nominations came with no reason");
+  // The reasons are the nominations in view: under a panel, only that panel's.
+  assert.doesNotMatch(board({ view: "award", rows: cmpRows, reasons: true, panelId: "p3" }), /Every entry names who did the work/);
+});
+
+test("the controls: Sort nominees by is a group of four pressed/not-pressed buttons, Show reasons one; they appear in By award only", () => {
+  const m = renderToStaticMarkup(<CompareControls sort="interview" onSort={noop} reasons onReasons={noop} />);
+  assert.match(m, /<span id="ja-aw-sortl" class="ja-aw-cl">Sort nominees by<\/span><div class="ja-aw-seg" role="group" aria-labelledby="ja-aw-sortl"><button type="button" aria-pressed="false">Total<\/button><button type="button" aria-pressed="false">Notebook<\/button><button type="button" aria-pressed="true">Interview<\/button><button type="button" aria-pressed="false">Backing<\/button><\/div>/);
+  assert.match(m, /<button type="button" class="ja-aw-chip" aria-pressed="true">Show reasons<\/button>/);
+  assert.match(renderToStaticMarkup(<CompareControls sort="total" onSort={noop} reasons={false} onReasons={noop} />), /aria-pressed="true">Total<\/button>[\s\S]*aria-pressed="false">Show reasons/);
+
+  const sorted: SortKey[] = [];
+  const shown: boolean[] = [];
+  const els = walk(CompareControls({ sort: "total", onSort: (k) => sorted.push(k), reasons: false, onReasons: (on) => shown.push(on) })).filter((e) => e.type === "button");
+  els.forEach(click);
+  assert.deepEqual(sorted, ["total", "notebook", "interview", "backing"]);
+  assert.deepEqual(shown, [true], "a press turns it on");
+
+  const matrix = board({ view: "matrix", rows: cmpRows });
+  assert.doesNotMatch(matrix, /Sort nominees by|Show reasons|ja-aw-room/);
+  const lists = board({ view: "award", rows: cmpRows });
+  assert.match(lists, /Sort nominees by/);
+  assert.ok(lists.indexOf("ja-aw-seg") < lists.indexOf("Sort nominees by"), "after Matrix | By award");
+  assert.match(lists, /<p class="ja-aw-room">For the deliberation room: shown on a shared screen with every judge\.<\/p>/);
+  assert.match(lists, /Winners stay private to you until the ceremony/);
+});
+
+test("each card has one header row of column labels, hidden to a screen reader, over its rows", () => {
+  const m = board({ view: "award", rows: cmpRows });
+  const body = sections(m).find((s) => s.name === "Excellence Award")!.body;
+  assert.match(body, /<ul><li class="ja-aw-ch" aria-hidden="true"><div><span>Nb<small>\/64<\/small><\/span><span>Int<small>\/12<\/small><\/span><span>Total<small>\/76<\/small><\/span><\/div><\/li><li><button/);
+  assert.equal(body.match(/ja-aw-ch/g)?.length, 1);
+  assert.doesNotMatch(sections(m).find((s) => s.name === "Energy Award")!.body, /ja-aw-ch/, "no header over an empty card");
+});
+
+test("the side panel gains the rank line and the review mark, read-only", () => {
+  const p = aside(board({ rows: cmpRows, sel: excellence7700B, marks: [reviewMark] }));
+  assert.match(p, /<p class="ja-aw-also">Rank 1 of all · 1 in Panel 2<\/p>/);
+  assert.match(p, /<div class="rv"><div class="rv-note" role="note" aria-label="Marked for review: 7700B">/);
+  assert.match(p, /Marked for review by Sam Rivera/);
+  assert.match(p, /Interview ran short\./);
+  assert.doesNotMatch(p, /Edit reason|>Clear<|Mark for review<|rv-in/, "it is set and cleared on the Teams tab, not here");
+  // No mark, no block; no scores, not ranked.
+  assert.doesNotMatch(aside(board({ rows: cmpRows, sel: excellence7700B })), /rv-note/);
+  assert.match(aside(board({ rows: [], sel: excellence7700B })), /Not ranked/);
+});
+
+test("a team with no panel has no panel rank, and a panel is named in full for a screen reader", () => {
+  const noPanel = { ...byteMe, panel_id: null };
+  const r = withRanks(rankTeams([noPanel], [markedFor(noPanel, notebook, 2), markedFor(noPanel, interview, 1)], rubricList, categories));
+  const m = board({ view: "award", rows: r });
+  assert.match(listOf(m, "Excellence")[0], /<span class="ja-aw-r1">1<\/span><small>–<\/small>/);
+  assert.doesNotMatch(listOf(m, "Excellence")[0], /in Panel/);
+});
+
+test("the compare styles: a row lays itself out by its own width, red is the pennant alone, and there is no motion", () => {
+  const block = css.slice(css.indexOf("/* @ja-block awards */"), css.indexOf("/* @ja-block activity */"));
+  assert.match(block, /\.ja-aw-ap li \{ container-type: inline-size; \}/);
+  assert.match(block, /@container \(min-width: 37\.5em\) \{[\s\S]*?\.ja-aw-cmp \{ display: grid;/);
+  assert.match(block, /\.ja-aw-cmp \{[^}]*min-height: 64px/, "two lines are 64px tall on a phone");
+  assert.match(block, /@container[\s\S]*?\.ja-aw-bd, \.ja-aw-l1, \.ja-aw-l2 \{ display: contents; \}/);
+  const compare = block.slice(block.indexOf("/* Compare (v2.2.5"), block.indexOf("@media (min-width: 1024px)"));
+  assert.doesNotMatch(compare, /--danger|transition|animation/, "no red of its own: the pennant is the 2.2.4 one");
+  assert.match(css, /\.rv-pn \{[^}]*color: var\(--danger-quiet\)/);
+});
+
+test("the tab keeps Sort and Show reasons for the session and hands them, and the review marks, to both boards", () => {
+  assert.match(tab, /useState<SortKey>\("total"\)/);
+  assert.match(tab, /useState\(false\)/);
+  assert.equal(tab.match(/sort=\{sort\}\s+onSort=\{setSort\}\s+reasons=\{reasons\}\s+onReasons=\{setReasons\}/g)?.length, 2, "the standard board and the blended one");
+  assert.match(tab, /marks: state\.reviewMarks \?\? \[\]/);
+  assert.match(read("src/components/admin/BlendedAwards.tsx"), /marks: state\.reviewMarks \?\? \[\]/);
+  assert.doesNotMatch(tab.slice(tab.indexOf("function CompareCells"), tab.indexOf("export function nomineeRows")), /fetch|call\(/, "reading only");
 });

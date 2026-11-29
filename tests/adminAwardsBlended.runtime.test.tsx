@@ -7,13 +7,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AwardLists, MatrixView } from "../src/components/admin/AwardsTab";
 import { BlendedBoard, BlendedLists, blendedMatrix, toBlendedSel } from "../src/components/admin/BlendedAwards";
 import {
-  ALL_PANELS, buildAwardPanels, heldByTeam, nominationsIn, noWinnersOf, winnersOf, type BlendedSel, type View,
+  ALL_PANELS, buildAwardPanels, heldByTeam, nominationsIn, noWinnersOf, winnersOf, type BlendedSel, type SortKey, type View,
 } from "../src/components/admin/awardsLogic";
 import { withRanks } from "../src/components/admin/scoresLogic";
 import { WHOLE_EVENT } from "../src/lib/eventSetup";
 import { rankTeams } from "../src/lib/ranking";
 import { rubrics } from "../src/lib/rubrics";
-import type { AppState, AwardsAdminView, ReleasedView } from "../src/lib/types";
+import type { AppState, AwardsAdminView, ReleasedView, ReviewMark } from "../src/lib/types";
 import { noHexColour, noMotion } from "./cssChecks";
 import { at, awards, breakers, byteMe, gearGrinders, hexAppeal, labRats, monitors, nom, panels, quiet, release, roboraptors, team, teams, torque, win } from "./adminAwards.fixtures";
 
@@ -72,14 +72,14 @@ const noReleases = { releases: [] } as unknown as ReleasedView;
 
 const rows = withRanks(rankTeams(all, [], rubrics(), [{ id: "developing", label: "Developing", color: "amber", excludesRubrics: [] }]));
 
-function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; from?: string; panelId?: string; view?: View; sel?: BlendedSel | null; wide?: boolean; busy?: boolean } = {}) {
+function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; from?: string; panelId?: string; view?: View; sel?: BlendedSel | null; wide?: boolean; busy?: boolean; rows?: typeof rows; sort?: SortKey; reasons?: boolean; marks?: ReviewMark[] } = {}) {
   return renderToStaticMarkup(
     <BlendedBoard
       data={over.data ?? data}
       released={over.released === undefined ? released : over.released}
-      state={state}
+      state={over.marks ? { ...state, reviewMarks: over.marks } : state}
       setup={setup}
-      rows={rows}
+      rows={over.rows ?? rows}
       rubricList={rubrics()}
       from={over.from}
       onFrom={noop}
@@ -87,6 +87,8 @@ function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; f
       onPanel={noop}
       view={over.view ?? "award"}
       onView={noop}
+      sort={over.sort}
+      reasons={over.reasons}
       sel={over.sel === undefined ? null : over.sel}
       onSelect={noop}
       wide={over.wide}
@@ -442,4 +444,63 @@ test("Standard markup is untouched: AwardLists renders its section, header and b
   const m = renderToStaticMarkup(<AwardLists lists={lists} sel={null} onSelect={noop} />);
   assert.doesNotMatch(m, /ja-aw-half|ja-aw-scope|ja-aw-rwarn|ja-aw-dv|ja-aw-n1/);
   assert.match(m, /<section class="ja-aw-ap ja-aw-dec" aria-label="Design Award"><header class="ja-aw-aph"><h2 title="[^"]*">Design<\/h2><span class="ja-aw-cst ja-aw-ok">Decided<\/span><\/header>/);
+});
+
+/* ---- compare (2.2.5): the same rows, ranked over what each award is decided over ----------------------------------- */
+
+const notebook = rubrics().find((r) => r.id === "notebook")!;
+const interview = rubrics().find((r) => r.id === "interview")!;
+const scoreOf = (t: { id: string; panel_id: string | null }, rubric: typeof notebook, mark: number) => {
+  const values: Record<string, number> = {};
+  rubric.sections.forEach((s) => s.criteria.forEach((c) => (values[c.id] = mark)));
+  return { id: `s-${rubric.id}-${t.id}`, team_id: t.id, rubric_id: rubric.id, values, total: Object.values(values).reduce((a, b) => a + b, 0), scored_by: "Sam", panel_id: t.panel_id, updated_at: "2026-10-20T09:00:00Z" };
+};
+// Best to worst: 3030T (ES), 7700B (MS), 41111A (ES), 5150Z (MS, Innovate), 9000H (High School). Everyone has a notebook mark and an interview mark.
+const scored = withRanks(
+  rankTeams(
+    all,
+    [[titans, 4], [byteMe, 3], [levers, 2], [gearGrinders, 1], [monitors, 0.5]].flatMap(([t, mark]) => [scoreOf(t as typeof titans, notebook, mark as number), scoreOf(t as typeof titans, interview, mark as number)]),
+    rubrics(),
+    [{ id: "developing", label: "Developing", color: "amber", excludesRubrics: [] }],
+  ),
+);
+const rankOfRow = (row: string) => row.match(/<span class="ja-aw-r1">([^<]*)<\/span><small>([^<]*)<\/small>/)!.slice(1, 3);
+const rowOf = (markup: string, number: string) => markup.match(new RegExp(`<li><button[^>]*aria-label="${number} [^"]*"[\\s\\S]*?</button>(?:<div class="ja-aw-why">[\\s\\S]*?</div>)?</li>`))?.[0] ?? "";
+
+test("Blended: a per-division award ranks within its division, a whole-event award across every team, and a row keeps its division tag", () => {
+  const m = board({ rows: scored });
+  // Excellence · Elementary School: 3030T is first of its division (and of the event); 41111A is second there, third in the event.
+  assert.equal(rankOfRow(rowOf(half(m, "Excellence", ES), "41111A"))[0], "2");
+  // Excellence · IQ Middle School: 7700B is first of the division, second in the event.
+  assert.equal(rankOfRow(rowOf(half(m, "Excellence", MS), "7700B"))[0], "1");
+  // Innovate is for the whole event: 5150Z is fourth of everyone, 3030T first.
+  assert.equal(rankOfRow(rowOf(block(m, "Innovate"), "5150Z"))[0], "4");
+  assert.equal(rankOfRow(rowOf(block(m, "Innovate"), "3030T"))[0], "1");
+  assert.equal(rankOfRow(rowOf(block(m, "Innovate"), "9000H"))[0], "5");
+  // Same row, as the standard board draws it: scores, the division tag in the last cell.
+  assert.match(rowOf(block(m, "Innovate"), "3030T"), /<span class="ja-aw-bk"><span class="ja-aw-ptag ja-aw-dv" title="Elementary School">ES<\/span><span class="ja-aw-ptag">P2<\/span>/);
+  assert.match(rowOf(block(m, "Innovate"), "3030T"), /aria-label="3030T Tiny Titans, ES, Innovate, rank 1 of all, 1 in Panel 2, total \d+ of 76, [A-Za-z]+, /);
+});
+
+test("Blended: Sort and Show reasons work in every block, and the toolbar has the controls and the note", () => {
+  const m = board({ rows: scored, sort: "total" });
+  assert.match(m, /Sort nominees by/);
+  assert.match(m, /<p class="ja-aw-room">/);
+  assert.doesNotMatch(board({ rows: scored, view: "matrix" }), /Sort nominees by|ja-aw-room/);
+  const numbersIn = (markup: string) => [...markup.matchAll(/<b>(\w+)<\/b><span class="ja-aw-nm">/g)].map((x) => x[1]);
+  assert.deepEqual(numbersIn(block(board({ rows: scored, sort: "total" }), "Innovate")), ["5150Z", "3030T", "9000H"], "the winner (5150Z) first, then most points");
+  assert.doesNotMatch(board({ rows: scored }), /ja-aw-why/);
+  const reasoned = { ...data, nominations: [...nominations.filter((n) => !(n.team_id === byteMe.id && n.award_id === "excellence")), nom(byteMe, "excellence", "p2", "Sam Rivera", "Top notebook.")] };
+  assert.match(block(board({ rows: scored, reasons: true, data: reasoned }), "Excellence"), /<div class="ja-aw-why"><p><b>Sam Rivera<\/b> “Top notebook\.”<\/p><\/div><\/li>/);
+  assert.doesNotMatch(board({ rows: scored, data: reasoned }), /ja-aw-why/);
+});
+
+test("Blended: the side panel ranks over its own key and shows the review mark read-only", () => {
+  const mark: ReviewMark = { team_id: byteMe.id, reason: null, set_by: "Alex Morgan", set_by_role: "admin", set_at: "2026-10-20T10:30:00.000Z" };
+  const p = aside(board({ rows: scored, marks: [mark], sel: { awardId: "excellence", teamId: byteMe.id, key: MS } }));
+  assert.match(p, /<p class="ja-aw-also">Rank 1 of all · 1 in Panel 2<\/p>/);
+  assert.match(p, /Marked for review by Alex Morgan/);
+  assert.doesNotMatch(p, /Edit reason|rv-in/);
+  const wholeEvent = aside(board({ rows: scored, sel: { awardId: "innovate", teamId: byteMe.id, key: WHOLE_EVENT } }));
+  assert.match(wholeEvent, /Rank 2 of all/, "7700B is second of the event");
 });

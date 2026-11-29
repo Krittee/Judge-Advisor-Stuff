@@ -4576,8 +4576,70 @@ body:has(.admin) > .theme-toggle:hover {
 .ja-aw-bl .ja-aw-mx td.ja-aw-pn { white-space: nowrap; }
 .ja-aw-mx .ja-aw-pn .ja-aw-dv { margin-left: 4px; }
 
+/* Compare (v2.2.5, design/deliberation-compare/): beside each nominee its rank (in the teams the award is decided over, and in its panel), Notebook, Interview, Total with
+   its band, referee flags and the red review pennant, and under it, when Show reasons is on, each nominator's reason. Each row lays itself out by the width of its own list
+   item: two lines (rank, number, name, Total and band; then Nb and Int, flags, panel and backing) in a phone's card, in half of a blended block or beside the side panel,
+   one line with fixed columns, under a column header, from 37.5em (600px) of card. Colour stays signal: bands and flag chips keep their own, red is the pennant alone. */
+.ja-aw-srt { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+.ja-aw-srt .ja-aw-seg button { padding: 0 4px; }
+.ja-aw-cmpc { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
+.ja-aw-cmpc .ja-aw-chip { justify-content: center; }
+.ja-aw-room { margin: 0; color: var(--ink-subtle); font-size: 12.5px; }
+.ja-aw-ap li { container-type: inline-size; }
+.ja-aw-ap li.ja-aw-ch { border-top: 0; }
+.ja-aw-ch > div { display: none; }
+.ja-aw-cmp { align-items: flex-start; min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+.ja-aw-rk { display: flex; flex: none; width: 40px; flex-direction: column; line-height: 1.1; }
+.ja-aw-r1 { font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.ja-aw-rk small { color: var(--ink-subtle); font-size: 11px; white-space: nowrap; }
+.ja-aw-bd { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+.ja-aw-l1 { display: flex; min-width: 0; align-items: center; gap: 6px; }
+.ja-aw-l2 { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink-subtle); font-size: 12.5px; }
+.ja-aw-cmp .ja-aw-nm { display: flex; align-items: center; gap: 6px; }
+.ja-aw-cmp .ja-aw-n1 { min-width: 0; }
+.ja-aw-tt { flex: none; font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 17px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ja-aw-tt small { font-family: var(--font-fira), ui-sans-serif, system-ui, sans-serif; font-weight: 400; font-size: 12px; color: var(--ink-subtle); }
+.ja-aw-tt i { font-family: var(--font-fira), ui-sans-serif, system-ui, sans-serif; font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--ink-subtle); }
+.ja-aw-bn { display: inline-flex; flex: none; }
+.ja-aw-v { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ja-aw-v i { font-style: normal; }
+.ja-aw-vi::before { content: "· "; }
+.ja-aw-fc { display: inline-flex; min-width: 0; }
+.ja-aw-bk { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; white-space: nowrap; }
+.ja-aw-why { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0 12px 8px 62px; color: var(--ink-subtle); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.ja-aw-why p { margin: 0; }
+.ja-aw-why b { color: var(--ink-muted); font-weight: 500; }
+@container (min-width: 37.5em) {
+  .ja-aw-cmp { display: grid; grid-template-columns: 44px 64px minmax(0, 1fr) 40px 40px 60px 72px 104px 120px; align-items: center; column-gap: 8px; min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+  .ja-aw-bd, .ja-aw-l1, .ja-aw-l2 { display: contents; }
+  .ja-aw-rk { grid-column: 1; grid-row: 1; width: auto; }
+  .ja-aw-l1 > b { grid-column: 2; grid-row: 1; }
+  .ja-aw-cmp .ja-aw-nm { grid-column: 3; grid-row: 1; }
+  .ja-aw-v { grid-column: 4; grid-row: 1; color: var(--ink); font-size: 14px; text-align: center; }
+  .ja-aw-vi { grid-column: 5; }
+  .ja-aw-v i { display: none; }
+  .ja-aw-vi::before { content: none; }
+  .ja-aw-tt { grid-column: 6; grid-row: 1; font-size: 15px; }
+  .ja-aw-bn { grid-column: 7; grid-row: 1; }
+  .ja-aw-fc { grid-column: 8; grid-row: 1; }
+  .ja-aw-bk { grid-column: 9; grid-row: 1; flex-wrap: wrap; margin-left: 0; white-space: normal; }
+  .ja-aw-ch > div {
+    display: grid; grid-template-columns: 44px 64px minmax(0, 1fr) 40px 40px 60px 72px 104px 120px; align-items: center; column-gap: 8px; height: 32px; padding: 0 12px 0 14px;
+    border-top: 1px solid var(--line); color: var(--ink-subtle); font-weight: 500; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .ja-aw-ch span:nth-child(1) { grid-column: 4; text-align: center; }
+  .ja-aw-ch span:nth-child(2) { grid-column: 5; text-align: center; }
+  .ja-aw-ch span:nth-child(3) { grid-column: 6; }
+  .ja-aw-ch small { margin-left: 1px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+  .ja-aw-why { padding-left: 138px; }
+}
+
 @media (min-width: 1024px) {
   .ja-aw { gap: 14px; }
+  .ja-aw-fr { flex-wrap: wrap; }
+  .ja-aw-cmpc, .ja-aw-srt { flex-direction: row; align-items: center; gap: 10px; }
+  .ja-aw-srt .ja-aw-seg button { padding: 0 14px; }
+  .ja-aw-room { flex-basis: 100%; }
 
   .ja-aw-top { flex-flow: row wrap; align-items: center; gap: 6px 16px; min-height: 40px; }
   .ja-aw-h { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
@@ -4594,7 +4656,6 @@ body:has(.admin) > .theme-toggle:hover {
 
   .ja-aw-cols { flex-direction: row; align-items: flex-start; gap: 20px; }
   .ja-aw-view { flex: 1; }
-  .ja-aw-aps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ja-aw-aph { min-height: 58px; }
   .ja-aw-snd { height: 34px; padding: 0 12px; font-size: 13.5px; }
   .ja-aw-sent { height: 28px; font-size: 13px; }
