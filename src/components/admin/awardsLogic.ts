@@ -5,7 +5,7 @@ import { matchReference } from "@/lib/match";
 import { sameDecision } from "@/lib/releases";
 import { judgeKey } from "@/lib/roster";
 import { awardKey, awardPairs, awardsUnder, scopeKeys, WHOLE_EVENT } from "@/lib/eventSetup";
-import type { Rubric } from "@/lib/rubrics";
+import { bandFor, type Rubric } from "@/lib/rubrics";
 import type { AwardReleaseRow, AwardView, EventFormat, FlagRow, NominationRow, NoWinnerRow, PublicPanel, ReleaseSnapshot, SendAllReply, Team, WinnerRow } from "@/lib/types";
 import { teamCount } from "./floorLogic";
 import { compareLines, type RankedRow } from "./scoresLogic";
@@ -506,6 +506,110 @@ export function scoreParts(row: RankedRow | undefined, rubricList: Rubric[]): { 
     return [{ label: l.label, text: c.kind === "value" ? `${c.got}/${c.max}` : "not scored" }];
   });
   return { parts, total: row.scored ? `${row.total}/${row.max}` : null };
+}
+
+/* ---- compare: the scores beside each nominee (v2.2.5) ----------------------------------------------------- */
+
+export type SortKey = "total" | "notebook" | "interview" | "backing";
+
+export const SORTS: { id: SortKey; label: string }[] = [
+  { id: "total", label: "Total" },
+  { id: "notebook", label: "Notebook" },
+  { id: "interview", label: "Interview" },
+  { id: "backing", label: "Backing" },
+];
+
+/** A team's place in the teams an award is decided over (`all`) and in its own panel (`panel`). Null: not scored, or (panel) no panel. */
+export type Place = { all: number | null; panel: number | null };
+
+/**
+ * Places by team id, in `rankTeams` order (what `withRanks` hands over: scored first, most points first). `key` is what the award is decided
+ * over: a division, or WHOLE_EVENT for every team (a Blended whole-event award). The rank `withRanks` gives is event-wide, so it is not this one.
+ */
+export function placesIn(rows: Pick<RankedRow, "team" | "scored">[], key: string): Map<string, Place> {
+  const out = new Map<string, Place>();
+  const inPanel = new Map<string, number>();
+  let all = 0;
+  for (const { team, scored } of rows) {
+    if (key !== WHOLE_EVENT && team.division !== key) continue;
+    let panel: number | null = null;
+    if (scored && team.panel_id) {
+      panel = (inPanel.get(team.panel_id) ?? 0) + 1;
+      inPanel.set(team.panel_id, panel);
+    }
+    out.set(team.id, { all: scored ? ++all : null, panel });
+  }
+  return out;
+}
+
+/** "Rank 2 of all · 1 in Panel 2": the side panel's line. Not ranked while the team has no score. */
+export function rankLine(place: Place | undefined, panelName: string | null): string {
+  if (!place?.all) return "Not ranked";
+  return `Rank ${place.all} of all${place.panel && panelName ? ` · ${place.panel} in ${panelName}` : ""}`;
+}
+
+/** A team's marks on one rubric ("notebook", "interview"), or null when it has none (not marked yet, or out of scope for an Ungraded notebook). */
+export function partOf(row: Pick<RankedRow, "perRubric"> | undefined, rubricId: string): number | null {
+  const s = row?.perRubric.find((p) => p.rubric_id === rubricId);
+  return s && Object.keys(s.values ?? {}).length ? s.total : null;
+}
+
+/** What a sort key reads off a row; null sorts last. */
+const sortValue = (row: RankedRow | undefined, key: SortKey): number | null =>
+  key === "notebook" ? partOf(row, "notebook") : key === "interview" ? partOf(row, "interview") : row?.scored ? row.total : null;
+
+/**
+ * One award's nominees in the order the Judge Advisor chose. The winner stays first and a team with no value last; ties keep the board's own order
+ * (most backing, then team number), which is also all "Backing" does.
+ */
+export function sortNominees(nominees: Nominee[], key: SortKey, rows: RankedRow[]): Nominee[] {
+  if (key === "backing") return nominees;
+  const value = (n: Nominee) => sortValue(rows.find((r) => r.team.id === n.team.id), key);
+  return [...nominees].sort((a, b) => {
+    const [x, y] = [value(a), value(b)];
+    return Number(b.winner) - Number(a.winner) || Number(x === null) - Number(y === null) || (y ?? 0) - (x ?? 0);
+  });
+}
+
+/** Each nominator's reason for a team's nomination, one line per judge, none for a nomination without one. The Judge Advisor's own counts. */
+export function reasonLines(nominations: NominationRow[], awardId: string, teamId: string): { id: string; judge: string; reason: string }[] {
+  return onePerJudge(nominations.filter((n) => n.award_id === awardId && n.team_id === teamId)).flatMap((n) => (n.reason?.trim() ? [{ id: n.id, judge: n.judge, reason: n.reason.trim() }] : []));
+}
+
+/** What one nominee's row shows beside the name. `say` is the row's label: "rank 2 of all, 1 in Panel 2, total 62 of 76, Strong, Warning ×1, marked for review". */
+export type Compared = { all: string; panel: string; nb: string; int: string; total: string | null; max: number; flags: FlagRow[]; marked: boolean; say: string };
+
+export function compareOf(
+  team: Pick<Team, "panel_id">,
+  row: RankedRow | undefined,
+  place: Place | undefined,
+  flags: FlagRow[],
+  kinds: FlagKind[],
+  marked: boolean,
+  panels: Pick<PublicPanel, "id" | "name">[],
+): Compared {
+  const panelName = panels.find((p) => p.id === team.panel_id)?.name ?? null;
+  const dash = "–";
+  const num = (n: number | null) => (n === null ? dash : String(n));
+  const scored = Boolean(row?.scored);
+  const band = row && scored ? bandFor(row.total, row.max, true)?.label : null;
+  const seen = kindCounts(flags, kinds).map((c) => `${c.kind.label} ×${c.count}`);
+  return {
+    all: num(place?.all ?? null),
+    panel: place?.panel && panelName ? `${panelShort(panelName)} · ${place.panel}` : dash,
+    nb: num(partOf(row, "notebook")),
+    int: num(partOf(row, "interview")),
+    total: scored ? String(row!.total) : null,
+    max: row?.max ?? 0,
+    flags,
+    marked,
+    say: [
+      place?.all ? `rank ${place.all} of all${place.panel && panelName ? `, ${place.panel} in ${panelName}` : ""}` : "not ranked",
+      scored ? `total ${row!.total} of ${row!.max}${band ? `, ${band}` : ""}` : "not scored",
+      ...seen,
+      ...(marked ? ["marked for review"] : []),
+    ].join(", "),
+  };
 }
 
 /* ---- giving and clearing ----------------------------------------------------------------- */
