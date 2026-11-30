@@ -39,7 +39,13 @@ import {
   panelChips,
   panelShort,
   panelTagText,
+  partOf,
+  placesIn,
   pickDivision,
+  rankLine,
+  reasonLines,
+  compareOf,
+  sortNominees,
   refereeLine,
   removeAfterAsking,
   removeQuestion,
@@ -55,9 +61,10 @@ import {
 import { withRanks } from "../src/components/admin/scoresLogic";
 import { rankTeams } from "../src/lib/ranking";
 import { sentUnder } from "../src/lib/releases";
-import { rubrics } from "../src/lib/rubrics";
+import { bandFor, rubrics } from "../src/lib/rubrics";
+import { WHOLE_EVENT } from "../src/lib/eventSetup";
 import {
-  adminNom, at, awards, breakers, byteMe, divisions, gearGrinders, hexAppeal, HS, labRats, MS, momentum, monitors, nom, nominations, panels, quiet, roboraptors, teams, torque, release, win, winners,
+  adminNom, at, awards, breakers, byteMe, divisions, gearGrinders, hexAppeal, HS, labRats, MS, momentum, monitors, nom, nominations, panels, quiet, roboraptors, team, teams, torque, release, win, winners,
 } from "./adminAwards.fixtures";
 
 /* The Judge Advisor Awards board's decisions, run for real against
@@ -969,4 +976,112 @@ test("recallQuestion: the question and the body, in the award's words", () => {
     body: "Marketing will see Design · IQ Middle School as \"Being updated\" until you send it again. You can then change the winner.",
   });
   assert.equal(typeof at(10, 58), "string");
+});
+
+/* ---- compare: ranks, sort, reasons (2.2.5) ---------------------------------------------------------------------- */
+
+const cmpRubrics = rubrics();
+const cmpMark = (t, rubricId, mark) => {
+  const rubric = cmpRubrics.find((r) => r.id === rubricId);
+  const values = {};
+  rubric.sections.forEach((s) => s.criteria.forEach((c) => (values[c.id] = mark)));
+  return { id: `s-${rubricId}-${t.id}`, team_id: t.id, rubric_id: rubricId, values, total: Object.values(values).reduce((a, b) => a + b, 0), scored_by: "Sam", panel_id: t.panel_id, updated_at: "2026-10-20T09:00:00Z" };
+};
+const cmpCategories = [{ id: "developing", excludesRubrics: [] }, { id: "ungraded", excludesRubrics: ["notebook"] }];
+// 5149A and 5150Z tie on points (both Panel 3); 7700B and 6060R are Panel 2; 9000H is High School, Panel 4; 8015M is not scored; 1111Q has no panel.
+const tied = team("5149A", "Tied", { panel_id: "p3" });
+const loner = team("2000L", "Loner", { panel_id: null });
+const cmpTeams = [tied, gearGrinders, byteMe, roboraptors, momentum, monitors, loner];
+const cmpScores = [
+  ...[tied, gearGrinders, monitors].flatMap((t) => [cmpMark(t, "notebook", 2), cmpMark(t, "interview", 2)]),
+  cmpMark(byteMe, "notebook", 2), cmpMark(byteMe, "interview", 1),
+  cmpMark(roboraptors, "notebook", 1), cmpMark(roboraptors, "interview", 1),
+  cmpMark(loner, "interview", 1),
+];
+const cmpRows = withRanks(rankTeams(cmpTeams, cmpScores, cmpRubrics, cmpCategories));
+
+test("placesIn: rank among the teams the award is decided over, and within the team's own panel", () => {
+  const ms = placesIn(cmpRows, MS);
+  // Ties on points break by team number, as the ranking does: 5149A before 5150Z.
+  assert.deepEqual(ms.get(tied.id), { all: 1, panel: 1 });
+  assert.deepEqual(ms.get(gearGrinders.id), { all: 2, panel: 2 });
+  assert.deepEqual(ms.get(byteMe.id), { all: 3, panel: 1 });
+  assert.deepEqual(ms.get(roboraptors.id), { all: 4, panel: 2 });
+  assert.deepEqual(ms.get(momentum.id), { all: null, panel: null }, "not scored");
+  assert.equal(ms.has(monitors.id), false, "the High School team is not in the Middle School division");
+});
+
+test("placesIn: the event-wide key ranks every team; unscored and panel-less teams show no place", () => {
+  const all = placesIn(cmpRows, WHOLE_EVENT);
+  assert.equal(all.get(monitors.id).all, 3, "5149A, 5150Z, then 9000H on the same points");
+  assert.equal(all.get(monitors.id).panel, 1, "first in Panel 4, which only it is in");
+  assert.deepEqual(all.get(momentum.id), { all: null, panel: null }, "not scored");
+  assert.equal(all.get(loner.id).panel, null, "no panel");
+  assert.notEqual(all.get(loner.id).all, null);
+  // A division's key leaves the others out, so its ranks differ from the event's.
+  assert.notEqual(placesIn(cmpRows, MS).get(byteMe.id).all, all.get(byteMe.id).all);
+});
+
+test("rankLine: 'Rank 2 of all · 1 in Panel 2', or Not ranked", () => {
+  assert.equal(rankLine({ all: 2, panel: 1 }, "Panel 2"), "Rank 2 of all · 1 in Panel 2");
+  assert.equal(rankLine({ all: 2, panel: null }, null), "Rank 2 of all");
+  assert.equal(rankLine({ all: null, panel: null }, "Panel 2"), "Not ranked");
+  assert.equal(rankLine(undefined, null), "Not ranked");
+});
+
+const nominee = (t, winner = false) => ({ team: t, winner });
+const order = (list) => list.map((n) => n.team.number);
+
+test("sortNominees: Total, Notebook and Interview sort by points; the winner stays first; teams with nothing last; ties keep the board's order", () => {
+  const board = [nominee(roboraptors), nominee(loner), nominee(byteMe), nominee(momentum), nominee(gearGrinders), nominee(tied)];
+  assert.deepEqual(order(sortNominees(board, "backing", cmpRows)), order(board), "Backing is the board's own order");
+  // Total: 5150Z and 5149A tie (the board's order between them is kept), then 7700B, 6060R, 2000L; 8015M is not scored.
+  assert.deepEqual(order(sortNominees(board, "total", cmpRows)), ["5150Z", "5149A", "7700B", "6060R", "2000L", "8015M"]);
+  // Notebook: 7700B, 5150Z and 5149A are all full marks (the board's order between them), then 6060R; 2000L has no notebook mark, so it goes last with 8015M.
+  assert.deepEqual(order(sortNominees(board, "notebook", cmpRows)), ["7700B", "5150Z", "5149A", "6060R", "2000L", "8015M"]);
+  // Interview: 5150Z, 5149A (2 each) lead, then 7700B, 6060R, 2000L (1 each, in the board's order).
+  assert.deepEqual(order(sortNominees(board, "interview", cmpRows)), ["5150Z", "5149A", "6060R", "2000L", "7700B", "8015M"]);
+  // The winner leads whatever the key, even unscored.
+  const won = [nominee(gearGrinders), nominee(momentum, true), nominee(byteMe)];
+  for (const key of ["total", "notebook", "interview"]) assert.equal(sortNominees(won, key, cmpRows)[0].team.number, "8015M", key);
+  assert.deepEqual(order(board), ["6060R", "2000L", "7700B", "8015M", "5150Z", "5149A"], "the board's own list is not changed");
+});
+
+test("partOf reads a rubric's marks; none for an unmarked or out-of-scope one", () => {
+  const of = (t) => cmpRows.find((r) => r.team.id === t.id);
+  assert.equal(typeof partOf(of(byteMe), "notebook"), "number");
+  assert.equal(partOf(of(loner), "notebook"), null);
+  assert.equal(partOf(of(momentum), "interview"), null);
+  assert.equal(partOf(undefined, "interview"), null);
+});
+
+test("compareOf: the row's cells and the words a screen reader hears", () => {
+  const kinds = [
+    { id: "good", label: "Good conduct", short: "Good", color: "emerald", severity: 0, requiresRule: false },
+    { id: "warning", label: "Warning", short: "Warning", color: "amber", severity: 1, requiresRule: false },
+  ];
+  const row = cmpRows.find((r) => r.team.id === byteMe.id);
+  const flags = [{ team_id: byteMe.id, kind: "warning" }];
+  const c = compareOf(byteMe, row, placesIn(cmpRows, MS).get(byteMe.id), flags, kinds, true, panels);
+  assert.equal(c.all, "3");
+  assert.equal(c.panel, "P2 · 1");
+  assert.equal(c.total, String(row.total));
+  assert.equal(c.say, `rank 3 of all, 1 in Panel 2, total ${row.total} of ${row.max}, ${bandFor(row.total, row.max, true).label}, Warning ×1, marked for review`);
+  // Not scored: dashes and no total, and nothing is said of a band.
+  const none = compareOf(momentum, cmpRows.find((r) => r.team.id === momentum.id), placesIn(cmpRows, MS).get(momentum.id), [], kinds, false, panels);
+  assert.deepEqual([none.all, none.panel, none.nb, none.int, none.total], ["–", "–", "–", "–", null]);
+  assert.equal(none.say, "not ranked, not scored");
+});
+
+test("reasonLines: one line per nominator, the Judge Advisor's too, none for a nomination without a reason", () => {
+  const noms = [
+    nom(byteMe, "excellence", "p2", "Sam Rivera", "Top notebook."),
+    nom(byteMe, "excellence", "p2", "Priya Nair"),
+    nom(byteMe, "excellence", "p2", "sam rivera", "Same judge again."),
+    adminNom(byteMe, "excellence", "Worth a second look."),
+    nom(byteMe, "design", "p2", "Sam Rivera", "Another award."),
+    nom(roboraptors, "excellence", "p2", "Sam Rivera", "Another team."),
+  ];
+  assert.deepEqual(reasonLines(noms, "excellence", byteMe.id).map((l) => [l.judge, l.reason]), [["Sam Rivera", "Top notebook."], ["Alex Morgan", "Worth a second look."]]);
+  assert.deepEqual(reasonLines(noms, "excellence", quiet.id), []);
 });
