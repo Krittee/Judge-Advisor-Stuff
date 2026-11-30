@@ -4,7 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`, `173561e` | Not yet (browser check pending) | Local, not released |
+| 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`..`943d1ae` | iPhone Simulator only | Local, not released |
 | 2026-11-24 | [Mark a team for review (2.2.4)](#mark-a-team-for-review-224-2026-11-24) | `0948176`, `d0e2b8b` | Not yet (simulator only) | Live in 2.2.4 (PR #23, 2026-11-24) |
 | 2026-11-22 | [Teams: move old plain Middle School to IQ or V5RC](#teams-move-old-plain-middle-school-to-iq-or-v5rc-2026-11-22) | `5190f9d`..`1dd7b05` | Not yet (375 preview only) | Live in 2.2.3 (PR #22, 2026-11-22) |
 | 2026-11-22 | [Awards: Recall all](#awards-recall-all-2026-11-22) | `6eae9c9` | Not yet (375 preview only) | Live in 2.2.3 (PR #22, 2026-11-22) |
@@ -53,11 +53,16 @@ A judge's feedback: when deliberating on an award, the Judge Advisor's By award 
 
 ### Testing
 
-New logic tests for the rank helper (division vs panel vs whole event, unscored and no panel, ties), the sort (each key, winner first, unscored last), the reason lines and the row's words; component tests for the row, the controls, the reasons, the header row, the side panel, Blended and the styles. Existing awards tests updated for the new row markup. Not yet browser-checked at 1280 and 375.
+New logic tests for the rank helper (division vs panel vs whole event, unscored and no panel, ties), the sort (each key, winner first, unscored last), the reason lines and the row's words; component tests for the row, the controls, the reasons, the header row, the side panel, Blended and the styles. Existing awards tests updated for the new row markup.
+
+- `npm test`: 2085 tests, 2084 pass, 1 skipped (the Postgres suite); `tsc` and `eslint` clean.
+- Neon Postgres (2026-11-30, at `943d1ae`): 2158/2158 pass, 0 skipped, about 79 s.
+- Browser pane, on a copy of the data with scores and nominations seeded: 1280 with the side panel open (found the name column squeezed to 10px; fixed in `943d1ae`, now 118px) and 375. No console errors.
+- iPhone 18 Pro simulator (iOS Safari), light and dark: By award rows, Sort (Notebook), Show reasons, the red pennant, and the bottom sheet with the rank line and review mark.
 
 ### Commit / status
 
-`e10a988` (helpers), `173561e` (UI) on `claude/deliberation-compare-f6648d`. Local, not released.
+`e10a988` (helpers), `173561e` (UI), `943d1ae` (name column fix) on `claude/deliberation-compare-f6648d`. Local, not released.
 
 ---
 
