@@ -9,13 +9,17 @@ import {
   Arrow,
   awardBody,
   awardStatus,
+  CompareControls,
   LockIcon,
   Locked,
   MatrixView,
   NomineePanel,
   PanelSheet,
+  rankOf,
+  ROOM_NOTE,
   sendControls,
   ViewToggle,
+  type Compare,
   type MatrixLike,
   type Scoped,
   type Slice,
@@ -45,8 +49,10 @@ import {
   type Detail,
   type Matrix,
   type Sel,
+  type SortKey,
   type View,
 } from "./awardsLogic";
+import { markOf } from "@/components/reviewMarkLogic";
 import { divisionTag } from "./floorLogic";
 import type { RankedRow } from "./scoresLogic";
 
@@ -93,6 +99,7 @@ export function BlendedLists({
   awards,
   divisions,
   lists,
+  compare,
   winners,
   noWinners,
   releases,
@@ -112,6 +119,8 @@ export function BlendedLists({
   awards: AwardView[];
   divisions: string[];
   lists: Map<string, Map<string, AwardPanel>>;
+  /** The scores, flags and reasons beside each nominee; its `key` is set here, per award. */
+  compare?: Omit<Compare, "key">;
   winners: WinnerRow[];
   noWinners: Pick<NoWinnerRow, "award_id" | "division">[];
   releases: AwardReleaseRow[];
@@ -157,6 +166,8 @@ export function BlendedLists({
       locked,
       scoped,
       empty: from && found.nominees.length ? `No ${divisionTag(from)} nominees` : undefined,
+      // A division's award is ranked in its division; a whole-event one across every team.
+      compare: compare && { ...compare, key },
     });
     return { panel, state, row, locked, name, send, held, body };
   };
@@ -299,6 +310,10 @@ export function BlendedBoard({
   onPanel,
   view,
   onView,
+  sort = "total",
+  onSort = noop,
+  reasons = false,
+  onReasons = noop,
   sel,
   onSelect,
   wide = true,
@@ -329,6 +344,11 @@ export function BlendedBoard({
   onPanel: (panelId: string) => void;
   view: View;
   onView: (view: View) => void;
+  /** By award: the nominees' order, and whether each shows its nominators' reasons. */
+  sort?: SortKey;
+  onSort?: (sort: SortKey) => void;
+  reasons?: boolean;
+  onReasons?: (on: boolean) => void;
   sel: BlendedSel | null;
   /** Null clears it. */
   onSelect: (sel: BlendedSel | null) => void;
@@ -387,10 +407,14 @@ export function BlendedBoard({
     matrix.columns.filter((c) => sendState(c.award, c.key ?? WHOLE_EVENT, winners, noWinners, releases) === "sent").map((c) => (c.key ? `${c.award.id}|${c.key}` : c.award.id)),
   );
 
+  const compare = { rows, rubricList, flags, flagKinds, marks: state.reviewMarks ?? [], panels, reasons: reasons ? scoped : null, sort };
+
   const nominee = detail && sel ? (
     <NomineePanel
       detail={detail}
       row={rows.find((r) => r.team.id === detail.team.id)}
+      rank={rankOf({ ...compare, key: sel.key }, detail.team)}
+      mark={markOf(compare.marks, detail.team.id)}
       rubricList={rubricList}
       flags={flags.filter((f) => f.team_id === detail.team.id)}
       flagKinds={flagKinds}
@@ -417,6 +441,7 @@ export function BlendedBoard({
           <LockIcon />
           Winners stay private to you until the ceremony
         </p>
+        {view === "award" ? <p className="ja-aw-room">{ROOM_NOTE}</p> : null}
       </div>
 
       <div className="ja-aw-fbar">
@@ -456,6 +481,7 @@ export function BlendedBoard({
         ) : null}
         <div className="ja-aw-fr">
           <ViewToggle view={view} onView={onView} />
+          {view === "award" ? <CompareControls sort={sort} onSort={onSort} reasons={reasons} onReasons={onReasons} /> : null}
           {released ? (
             <button type="button" className="ja-aw-sall" disabled={busy || readyCount === 0} title={readyCount === 0 ? "Nothing is ready to send" : undefined} onClick={onSendAll}>
               {`Send all ready (${readyCount})`}
@@ -487,6 +513,7 @@ export function BlendedBoard({
               awards={awards}
               divisions={divisions}
               lists={lists}
+              compare={compare}
               winners={winners}
               noWinners={noWinners}
               releases={releases}

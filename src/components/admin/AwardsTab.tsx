@@ -2,15 +2,18 @@
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
+import { FlagSummary, type FlagKind } from "@/components/Flags";
 import { BandPill, ChevronDown, CloseIcon } from "@/components/judge/parts";
 import { hhmm } from "@/components/marketing/marketingLogic";
 import { sentUnder } from "@/lib/releases";
+import { MarkedPennant, ReviewMarkView } from "@/components/ReviewMark";
+import { markOf } from "@/components/reviewMarkLogic";
 import { Banner } from "@/components/ui";
 import { call, useScores } from "@/components/useAppState";
 import { rankTeams } from "@/lib/ranking";
 import type { Rubric } from "@/lib/rubrics";
 import { setupDivisions } from "@/lib/eventSetup";
-import type { AppState, AwardReleaseRow, AwardsAdminView, AwardView, RecallAllReply, ReleasedView, SendAllReply, Team } from "@/lib/types";
+import type { AppState, AwardReleaseRow, AwardsAdminView, AwardView, FlagRow, NominationRow, PublicPanel, RecallAllReply, ReleasedView, ReviewMark, SendAllReply, Team } from "@/lib/types";
 import {
   ALL_PANELS,
   backing,
@@ -19,6 +22,7 @@ import {
   buildMatrix,
   clearAfterAsking,
   clearNoWinnerAfterAsking,
+  compareOf,
   conductIn,
   conductKeyText,
   conductLine,
@@ -42,6 +46,8 @@ import {
   nominationsText,
   notReadyLines,
   panelChips,
+  placesIn,
+  rankLine,
   readyToSend,
   recallAllLines,
   recallQuestion,
@@ -54,6 +60,9 @@ import {
   sendState,
   skippedText,
   snapshotLine,
+  sortNominees,
+  SORTS,
+  reasonLines,
   teamsByNumber,
   winnersOf,
   type AwardPanel,
@@ -61,8 +70,10 @@ import {
   type Detail,
   type Matrix,
   type Nominee,
+  type Compared,
   type Sel,
   type SendState,
+  type SortKey,
   type View,
 } from "./awardsLogic";
 import { BlendedBoard } from "./BlendedAwards";
@@ -98,7 +109,7 @@ export const CautionIcon = ({ size }: { size: number }) => (
 );
 
 /** `eventSetup` is the saved setup, if any: a blended one swaps the board for BlendedBoard. */
-export type Slice = Pick<AppState, "teams" | "panels" | "divisions" | "flags" | "flagKinds"> & { eventSetup?: AppState["eventSetup"] };
+export type Slice = Pick<AppState, "teams" | "panels" | "divisions" | "flags" | "flagKinds"> & { eventSetup?: AppState["eventSetup"]; reviewMarks?: AppState["reviewMarks"] };
 
 /** The side panel is a column from 1024px, the Sections sheet's own breakpoint; below it, a bottom sheet. */
 const WIDE = "(min-width: 1024px)";
@@ -159,6 +170,9 @@ export function AwardsTab({
   const [sel, setSel] = useState<(Sel & { key?: string }) | null>(null);
   // Blended: which division's nominees the rows show ("" is All).
   const [from, setFrom] = useState("");
+  // By award: how each card's nominees are sorted, and whether their reasons show. Kept for the session, as the view is.
+  const [sort, setSort] = useState<SortKey>("total");
+  const [reasons, setReasons] = useState(false);
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const { ask, dialog } = useConfirm();
@@ -275,6 +289,10 @@ export function AwardsTab({
             setView(next);
             saveView(next);
           }}
+          sort={sort}
+          onSort={setSort}
+          reasons={reasons}
+          onReasons={setReasons}
           sel={sel?.key ? (sel as BlendedSel) : null}
           onSelect={setSel}
           wide={wide}
@@ -317,6 +335,10 @@ export function AwardsTab({
           setView(next);
           saveView(next);
         }}
+        sort={sort}
+        onSort={setSort}
+        reasons={reasons}
+        onReasons={setReasons}
         sel={sel}
         onSelect={setSel}
         wide={wide}
@@ -404,6 +426,10 @@ export function AwardsBoard({
   onPanel,
   view,
   onView,
+  sort = "total",
+  onSort = () => {},
+  reasons = false,
+  onReasons = () => {},
   sel,
   onSelect,
   wide = true,
@@ -433,6 +459,11 @@ export function AwardsBoard({
   onPanel: (panelId: string) => void;
   view: View;
   onView: (view: View) => void;
+  /** By award: the nominees' order, and whether each shows its nominators' reasons. */
+  sort?: SortKey;
+  onSort?: (sort: SortKey) => void;
+  reasons?: boolean;
+  onReasons?: (on: boolean) => void;
   sel: Sel | null;
   /** Null clears it. */
   onSelect: (sel: Sel | null) => void;
@@ -481,10 +512,14 @@ export function AwardsBoard({
   const sentCount = releases.filter((r) => r.status === "sent").length;
   const sentRelease = detail && sent.has(detail.award.id) ? releaseOf(releases, detail.award.id, division) : null;
 
+  const compare: Compare = { rows, rubricList, flags, flagKinds, marks: state.reviewMarks ?? [], panels, reasons: reasons ? scoped : null, sort, key: division };
+
   const nominee = detail ? (
     <NomineePanel
       detail={detail}
       row={rows.find((r) => r.team.id === detail.team.id)}
+      rank={rankOf(compare, detail.team)}
+      mark={markOf(compare.marks, detail.team.id)}
       rubricList={rubricList}
       flags={flags.filter((f) => f.team_id === detail.team.id)}
       flagKinds={flagKinds}
@@ -510,6 +545,7 @@ export function AwardsBoard({
           <LockIcon />
           Winners stay private to you until the ceremony
         </p>
+        {view === "award" ? <p className="ja-aw-room">{ROOM_NOTE}</p> : null}
       </div>
 
       <div className="ja-aw-fbar">
@@ -550,6 +586,7 @@ export function AwardsBoard({
         ) : null}
         <div className="ja-aw-fr">
           <ViewToggle view={view} onView={onView} />
+          {view === "award" ? <CompareControls sort={sort} onSort={onSort} reasons={reasons} onReasons={onReasons} /> : null}
           {released ? (
             <button type="button" className="ja-aw-sall" disabled={busy || readyCount === 0} title={readyCount === 0 ? "Nothing is ready to send" : undefined} onClick={onSendAll}>
               {`Send all ready (${readyCount})`}
@@ -578,6 +615,7 @@ export function AwardsBoard({
           ) : (
             <AwardLists
               lists={buildAwardPanels(awards, scoped, decided, teamsHere, panels, panel?.id, conduct, none)}
+              compare={compare}
               sel={sel}
               onSelect={onSelect}
               noWinner={{ busy, onMark: onMarkNoWinner, onClear: onClearNoWinner }}
@@ -620,6 +658,56 @@ export function ViewToggle({ view, onView }: { view: View; onView: (view: View) 
     </div>
   );
 }
+
+/** The line under the title in By award: the page is the shared screen of the deliberation. */
+export const ROOM_NOTE = "For the deliberation room: shown on a shared screen with every judge.";
+
+/** One board is on screen at a time, so the label can have a fixed id (and the component no hooks, for the tests that read its buttons off the tree). */
+const SORT_LABEL = "ja-aw-sortl";
+
+/** By award: Sort nominees by (one of four, Total to start) and Show reasons. Accent is the pressed control, as in every toolbar here. */
+export function CompareControls({ sort, onSort, reasons, onReasons }: { sort: SortKey; onSort: (sort: SortKey) => void; reasons: boolean; onReasons: (on: boolean) => void }) {
+  return (
+    <div className="ja-aw-cmpc">
+      <div className="ja-aw-srt">
+        <span id={SORT_LABEL} className="ja-aw-cl">
+          Sort nominees by
+        </span>
+        <div className="ja-aw-seg" role="group" aria-labelledby={SORT_LABEL}>
+          {SORTS.map((o) => (
+            <button key={o.id} type="button" aria-pressed={sort === o.id} onClick={() => onSort(o.id)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <button type="button" className="ja-aw-chip" aria-pressed={reasons} onClick={() => onReasons(!reasons)}>
+        Show reasons
+      </button>
+    </div>
+  );
+}
+
+/**
+ * What the By award rows compare, beside each team's name: its scores (the Scores tab's own rows), its referee flags, its review mark, and where it
+ * stands. `key` is what the award is decided over (a division, or "Whole event"), which the places are counted in. `reasons` is the nominations
+ * in view when Show reasons is on, else null.
+ */
+export type Compare = {
+  rows: RankedRow[];
+  rubricList: Rubric[];
+  flags: FlagRow[];
+  flagKinds: FlagKind[];
+  marks: ReviewMark[];
+  panels: Pick<PublicPanel, "id" | "name">[];
+  reasons: NominationRow[] | null;
+  sort: SortKey;
+  key: string;
+};
+
+/** The side panel's "Rank 2 of all · 1 in Panel 2" for a team. */
+export const rankOf = (c: Compare, team: Team): string =>
+  rankLine(placesIn(c.rows, c.key).get(team.id), c.panels.find((p) => p.id === team.panel_id)?.name ?? null);
 
 /* ---- the matrix -------------------------------------------------------------- */
 
@@ -794,6 +882,7 @@ function Backing({ judges, ja = 0, conduct }: { judges: number; ja?: number; con
  */
 export function AwardLists({
   lists,
+  compare,
   sel,
   onSelect,
   add,
@@ -801,6 +890,8 @@ export function AwardLists({
   send,
 }: {
   lists: AwardPanel[];
+  /** The scores, flags and reasons beside each nominee. Without it a row is the number, name, panel and backing alone. */
+  compare?: Compare;
   sel: Sel | null;
   onSelect: (sel: Sel | null) => void;
   add?: { teams: Team[]; busy: boolean; onAdd: (awardId: string, teamId: string) => void };
@@ -833,7 +924,7 @@ export function AwardLists({
               {awardStatus(panel, state, row)}
               {sendControls(award, award.label, state, row, decided, send?.held.get(award.id)?.length ?? 0, send)}
             </header>
-            {awardBody({ panel, state, row, name: award.label, sel, onSelect, add, noWinner, locked })}
+            {awardBody({ panel, state, row, name: award.label, sel, onSelect, add, noWinner, locked, compare })}
           </section>
         );
       })}
@@ -897,42 +988,142 @@ export function awardStatus({ decided, status }: AwardPanel, state: SendState | 
  */
 export type Scoped = { has: (teamId: string, has: AwardView[]) => string };
 
-/** The nominees of one award as rows, or the note that there are none. `empty` words that note when a filter, not the judges, is why. */
-export function nomineeRows(award: AwardView, nominees: Nominee[], sel: Sel | null, onSelect: (sel: Sel | null) => void, scoped?: Scoped, empty = "No nominations yet") {
+/** The cells of a compare row, which the container's width lays out as one line (a card wide enough) or two (a phone, a half of a blended block, a card beside the side panel). */
+function CompareCells({ n, c, kinds, row, dv, cau }: { n: Nominee; c: Compared; kinds: FlagKind[]; row: RankedRow | undefined; dv?: React.ReactNode; cau?: React.ReactNode }) {
+  return (
+    <>
+      <span className="ja-aw-rk">
+        <span className="ja-aw-r1">{c.all}</span>
+        <small>{c.panel}</small>
+      </span>
+      <span className="ja-aw-bd">
+        <span className="ja-aw-l1">
+          <b>{n.team.number}</b>
+          <span className="ja-aw-nm">
+            <span className="ja-aw-n1">{n.team.name}</span>
+            {c.marked ? <MarkedPennant /> : null}
+            {cau}
+            {n.winner ? (
+              <span className="ja-aw-win">
+                <Tick />
+                Winner
+              </span>
+            ) : null}
+          </span>
+          <span className="ja-aw-tt">
+            {c.total === null ? (
+              <i>not scored</i>
+            ) : (
+              <>
+                {c.total}
+                <small>/{c.max}</small>
+              </>
+            )}
+          </span>
+          {row?.scored ? (
+            <span className="ja-aw-bn">
+              <BandPill total={row.total} max={row.max} scored />
+            </span>
+          ) : null}
+        </span>
+        <span className="ja-aw-l2">
+          <span className="ja-aw-v">
+            <i>Nb </i>
+            {c.nb}
+          </span>
+          <span className="ja-aw-v ja-aw-vi">
+            <i>Int </i>
+            {c.int}
+          </span>
+          <span className="ja-aw-fc">
+            <FlagSummary flags={c.flags} kinds={kinds} />
+          </span>
+          <span className="ja-aw-bk">
+            {dv}
+            <span className="ja-aw-ptag">{n.tag}</span>
+            <Backing judges={n.judges} ja={n.ja} conduct={n.conduct} />
+          </span>
+        </span>
+      </span>
+    </>
+  );
+}
+
+/** The nominees of one award as rows, or the note that there are none. `empty` words that note when a filter, not the judges, is why. `compare` adds the scores, flags and review mark to each row, in the order the Judge Advisor chose. */
+export function nomineeRows(award: AwardView, nominees: Nominee[], sel: Sel | null, onSelect: (sel: Sel | null) => void, scoped?: Scoped, empty = "No nominations yet", compare?: Compare) {
   if (!nominees.length) return <p className="ja-aw-cnone">{empty}</p>;
+  const places = compare ? placesIn(compare.rows, compare.key) : null;
+  const shown = compare ? sortNominees(nominees, compare.sort, compare.rows) : nominees;
   return (
     <ul>
-      {nominees.map((n) => {
+      {compare ? (
+        <li className="ja-aw-ch" aria-hidden="true">
+          <div>
+            <span>
+              Nb<small>/64</small>
+            </span>
+            <span>
+              Int<small>/12</small>
+            </span>
+            <span>
+              Total<small>/76</small>
+            </span>
+          </div>
+        </li>
+      ) : null}
+      {shown.map((n) => {
         const on = sel?.awardId === award.id && sel.teamId === n.team.id;
+        const row = compare?.rows.find((r) => r.team.id === n.team.id);
+        const c = compare ? compareOf(n.team, row, places?.get(n.team.id), compare.flags.filter((f) => f.team_id === n.team.id), compare.flagKinds, markOf(compare.marks, n.team.id) !== undefined, compare.panels) : null;
+        const reasons = compare?.reasons ? reasonLines(compare.reasons, award.id, n.team.id) : [];
+        const why = reasons.length ? (
+          <div className="ja-aw-why">
+            {reasons.map((r) => (
+              <p key={r.id}>
+                <b>{r.judge}</b> “{r.reason}”
+              </p>
+            ))}
+          </div>
+        ) : null;
         if (scoped) {
           const has = n.has.length ? scoped.has(n.team.id, n.has) : null;
           const tag = divisionTag(n.team.division);
+          const dv = (
+            <span className="ja-aw-ptag ja-aw-dv" title={tag !== n.team.division ? n.team.division : undefined}>
+              {tag}
+            </span>
+          );
           return (
             <li key={n.team.id}>
               <button
                 type="button"
-                className={n.winner ? "ja-aw-nr ja-aw-won" : "ja-aw-nr"}
+                className={`${n.winner ? "ja-aw-nr ja-aw-won" : "ja-aw-nr"}${c ? " ja-aw-cmp" : ""}`}
                 aria-pressed={on}
-                aria-label={`${n.team.number} ${n.team.name}, ${tag}, ${award.label}, ${n.winner ? "winner" : backingText(n.judges, n.conduct, n.ja)}${has ? `, ${has}` : ""}`}
+                aria-label={`${n.team.number} ${n.team.name}, ${tag}, ${award.label}, ${c ? `${c.say}, ` : ""}${n.winner ? "winner" : backingText(n.judges, n.conduct, n.ja)}${has ? `, ${has}` : ""}`}
                 onClick={() => onSelect(on ? null : { awardId: award.id, teamId: n.team.id })}
               >
-                <b>{n.team.number}</b>
-                <span className="ja-aw-nm">
-                  <span className="ja-aw-n1">{n.team.name}</span>
-                  <span className="ja-aw-n2">
-                    {n.tag} · <Backing judges={n.judges} ja={n.ja} conduct={n.conduct} />
-                  </span>
-                </span>
-                <span className="ja-aw-ptag ja-aw-dv" title={tag !== n.team.division ? n.team.division : undefined}>
-                  {tag}
-                </span>
-                {n.winner ? (
-                  <span className="ja-aw-win">
-                    <Tick />
-                    Winner
-                  </span>
-                ) : null}
+                {c ? (
+                  <CompareCells n={n} c={c} kinds={compare!.flagKinds} row={row} dv={dv} />
+                ) : (
+                  <>
+                    <b>{n.team.number}</b>
+                    <span className="ja-aw-nm">
+                      <span className="ja-aw-n1">{n.team.name}</span>
+                      <span className="ja-aw-n2">
+                        {n.tag} · <Backing judges={n.judges} ja={n.ja} conduct={n.conduct} />
+                      </span>
+                    </span>
+                    {dv}
+                    {n.winner ? (
+                      <span className="ja-aw-win">
+                        <Tick />
+                        Winner
+                      </span>
+                    ) : null}
+                  </>
+                )}
               </button>
+              {why}
               {has ? (
                 <p className="ja-aw-rwarn">
                   <CautionIcon size={15} />
@@ -946,29 +1137,48 @@ export function nomineeRows(award: AwardView, nominees: Nominee[], sel: Sel | nu
           <li key={n.team.id}>
             <button
               type="button"
-              className={n.winner ? "ja-aw-nr ja-aw-won" : "ja-aw-nr"}
+              className={`${n.winner ? "ja-aw-nr ja-aw-won" : "ja-aw-nr"}${c ? " ja-aw-cmp" : ""}`}
               aria-pressed={on}
-              aria-label={`${n.team.number} ${n.team.name}, ${award.label}, ${n.winner ? "winner" : backingText(n.judges, n.conduct, n.ja)}${n.has.length ? `, ${hasText(n.has)}` : ""}`}
+              aria-label={`${n.team.number} ${n.team.name}, ${award.label}, ${c ? `${c.say}, ` : ""}${n.winner ? "winner" : backingText(n.judges, n.conduct, n.ja)}${n.has.length ? `, ${hasText(n.has)}` : ""}`}
               onClick={() => onSelect(on ? null : { awardId: award.id, teamId: n.team.id })}
             >
-              <b>{n.team.number}</b>
-              <span className="ja-aw-nm">{n.team.name}</span>
-              {n.has.length ? (
-                <span className="ja-aw-cau" title={hasText(n.has)}>
-                  <CautionIcon size={15} />
-                </span>
-              ) : null}
-              <span className="ja-aw-ptag">{n.tag}</span>
-              <span className="ja-aw-jc">
-                <Backing judges={n.judges} ja={n.ja} conduct={n.conduct} />
-              </span>
-              {n.winner ? (
-                <span className="ja-aw-win">
-                  <Tick />
-                  Winner
-                </span>
-              ) : null}
+              {c ? (
+                <CompareCells
+                  n={n}
+                  c={c}
+                  kinds={compare!.flagKinds}
+                  row={row}
+                  cau={
+                    n.has.length ? (
+                      <span className="ja-aw-cau" title={hasText(n.has)}>
+                        <CautionIcon size={15} />
+                      </span>
+                    ) : null
+                  }
+                />
+              ) : (
+                <>
+                  <b>{n.team.number}</b>
+                  <span className="ja-aw-nm">{n.team.name}</span>
+                  {n.has.length ? (
+                    <span className="ja-aw-cau" title={hasText(n.has)}>
+                      <CautionIcon size={15} />
+                    </span>
+                  ) : null}
+                  <span className="ja-aw-ptag">{n.tag}</span>
+                  <span className="ja-aw-jc">
+                    <Backing judges={n.judges} ja={n.ja} conduct={n.conduct} />
+                  </span>
+                  {n.winner ? (
+                    <span className="ja-aw-win">
+                      <Tick />
+                      Winner
+                    </span>
+                  ) : null}
+                </>
+              )}
             </button>
+            {why}
           </li>
         );
       })}
@@ -989,6 +1199,7 @@ export function awardBody({
   locked,
   scoped,
   empty,
+  compare,
 }: {
   panel: AwardPanel;
   state: SendState | undefined;
@@ -1001,6 +1212,7 @@ export function awardBody({
   locked: boolean;
   scoped?: Scoped;
   empty?: string;
+  compare?: Compare;
 }) {
   const { award, nominees, ja, noWinner: marked } = panel;
   return (
@@ -1013,7 +1225,7 @@ export function awardBody({
           </span>
         </p>
       ) : null}
-      {nomineeRows(award, nominees, sel, onSelect, scoped, empty)}
+      {nomineeRows(award, nominees, sel, onSelect, scoped, empty, compare)}
       {add ? (
         <div className="ja-aw-add">
           <div className="ja-selw">
@@ -1079,9 +1291,15 @@ export function NomineePanel({
   onNominate,
   onRemove,
   scoped,
+  rank,
+  mark,
 }: {
   detail: Detail;
   row: RankedRow | undefined;
+  /** "Rank 2 of all · 1 in Panel 2". */
+  rank?: string;
+  /** The team's review mark, read-only here: it is set and cleared on the Teams tab. */
+  mark?: ReviewMark;
   rubricList: Rubric[];
   /** This team's referee flags. */
   flags: AppState["flags"];
@@ -1112,6 +1330,7 @@ export function NomineePanel({
         {team.number}
         <span>{team.name}</span>
       </h2>
+      {rank ? <p className="ja-aw-also">{rank}</p> : null}
       {score ? (
         <p className="ja-aw-dst">
           {score.parts.map((p) => (
@@ -1127,6 +1346,7 @@ export function NomineePanel({
           {row?.scored ? <BandPill total={row.total} max={row.max} scored /> : null}
         </p>
       ) : null}
+      {mark ? <ReviewMarkView team={team} mark={mark} canChange={false} draft={null} busy={false} inputId={`${titleId}-rv`} onDraft={() => {}} onSave={() => {}} onClear={() => {}} /> : null}
       {detail.has.length ? (
         <p className="ja-aw-warnl">
           <CautionIcon size={13} />

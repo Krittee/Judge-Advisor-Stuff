@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deliberation compare · A · Scores in the list (chosen) · JA 1280 · dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Fira+Sans:wght@400;500&amp;display=swap">
+<style>
+.jq{--canvas:oklch(0.165 0.012 265);--surface:oklch(0.205 0.014 265);--ink:oklch(0.955 0.005 265);--muted:oklch(0.670 0.013 265);--line:oklch(0.320 0.016 265);--accent:oklch(0.680 0.140 258);--on-accent:oklch(0.165 0.012 265);--ring:oklch(0.680 0.140 258 / 0.35);--field:oklch(0.180 0.013 265);--field-line:oklch(0.520 0.014 265);--waiting:oklch(0.735 0.185 58);--waiting-ink:oklch(0.240 0.060 58);--enroute:oklch(0.720 0.140 232);--enroute-ink:oklch(0.220 0.050 232);--active:oklch(0.680 0.170 300);--active-ink:oklch(0.220 0.060 300);--done:oklch(0.745 0.140 158);--done-ink:oklch(0.225 0.055 158);--booked:oklch(0.330 0.020 265);--booked-ink:oklch(0.860 0.012 265);--booked-line:oklch(0.440 0.020 265);--waiting-t:oklch(0.735 0.185 58 / 0.12);--waiting-r:oklch(0.735 0.185 58 / 0.45);--active-t:oklch(0.680 0.170 300 / 0.12);--active-r:oklch(0.680 0.170 300 / 0.45);--caution-bg:oklch(0.790 0.150 82 / 0.12);--caution-line:oklch(0.790 0.150 82 / 0.35);--caution-ink:oklch(0.840 0.100 82);--warn:oklch(0.790 0.150 82);--top-t:oklch(0.760 0.130 175 / 0.14);--top-l:oklch(0.760 0.130 175 / 0.40);--top-i:oklch(0.850 0.110 175);--strong-t:oklch(0.780 0.100 210 / 0.14);--strong-l:oklch(0.780 0.100 210 / 0.40);--strong-i:oklch(0.850 0.080 210);--middle-t:oklch(0.800 0.130 88 / 0.14);--middle-l:oklch(0.800 0.130 88 / 0.40);--middle-i:oklch(0.860 0.100 88);--emerging-t:oklch(0.700 0.010 265 / 0.16);--emerging-l:oklch(0.700 0.010 265 / 0.40);--emerging-i:oklch(0.820 0.008 265);--accent-t:oklch(0.680 0.140 258 / 0.14);--good:oklch(0.745 0.140 158);--minor:oklch(0.735 0.185 58);--major:oklch(0.640 0.200 18);--dq:oklch(0.300 0.010 265);--dq-line:oklch(0.440 0.020 265);--sev-ink:oklch(0.165 0.012 265);--hover:oklch(0.245 0.016 265);--lo:oklch(0.800 0.008 265);--scrim:oklch(0.100 0.010 265 / 0.68);--done-quiet:oklch(0.775 0.100 158);--done-t:color-mix(in srgb,var(--done) 14%,transparent);--done-l:color-mix(in srgb,var(--done) 55%,transparent);--danger-tint:oklch(0.555 0.200 18 / 0.14);--danger-line:oklch(0.555 0.200 18 / 0.45);--danger-quiet:oklch(0.760 0.130 18);position:relative;flex:none;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);font-family:'Fira Sans',system-ui,sans-serif;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{margin:0}
+button,input{font:inherit;color:inherit}
+.jq *,.jq *::before,.jq *::after{box-sizing:border-box}
+:where(.jq) :is(h1,h2,h3,p,ul,ol,li,blockquote){margin:0;padding:0}
+:where(.jq) :is(ul,ol){list-style:none}
+.jq :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rule{flex:none;height:1px;background:var(--line)}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.av{flex:none;width:28px;height:28px;display:block}
+.av img{display:block;width:100%;height:100%;object-fit:cover;border-radius:22%;box-shadow:0 0 0 2px var(--accent)}
+.who-t{display:flex;flex-direction:column;line-height:1.15}
+.who-t b{font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.who-t span{font-size:12px;color:var(--muted)}
+.top-r{display:flex;align-items:center;gap:2px}
+.live{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--done-quiet)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--done)}
+.signout{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:14px;text-decoration:underline;cursor:pointer}
+.s-good{--c:var(--good);--ci:var(--sev-ink)}
+.s-warn{--c:var(--warn);--ci:var(--sev-ink)}
+.s-minor{--c:var(--minor);--ci:var(--sev-ink)}
+.s-dq{--c:var(--dq);--ci:oklch(0.955 0.005 265);--cb:var(--dq-line)}
+.sp{display:inline-flex;align-items:center;gap:4px;flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--c);border:1px solid var(--cb,var(--c));color:var(--ci);font-size:12px;font-weight:500;white-space:nowrap}
+.sp.sm{height:22px;padding:0 8px}
+.band{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--bl);background:var(--bt);color:var(--bi);font-size:12px;font-weight:500;white-space:nowrap}
+.b-top{--bt:var(--top-t);--bl:var(--top-l);--bi:var(--top-i)}
+.b-strong{--bt:var(--strong-t);--bl:var(--strong-l);--bi:var(--strong-i)}
+.b-middle{--bt:var(--middle-t);--bl:var(--middle-l);--bi:var(--middle-i)}
+.b-emerging{--bt:var(--emerging-t);--bl:var(--emerging-l);--bi:var(--emerging-i)}
+.pn{display:block;flex:none;color:var(--danger-quiet)}
+.rvc{display:inline-flex;align-items:center;gap:5px;flex:none;height:22px;padding:0 8px 0 6px;border-radius:999px;background:var(--danger-tint);border:1px solid var(--danger-line);color:var(--danger-quiet);font-size:12px;font-weight:500;white-space:nowrap}
+.rvbox{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:10px;background:var(--danger-tint);border:1px solid var(--danger-line);font-size:13px;line-height:1.4}
+.rvbox .h{display:flex;align-items:center;gap:6px;color:var(--danger-quiet);font-weight:500;font-size:12.5px}
+.ptag{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
+.mut{color:var(--muted)}
+.hi{font-weight:700;color:var(--ink)}
+.hi svg{display:inline-block;vertical-align:-2px;margin-left:3px;color:var(--ink)}
+.lo{font-weight:400;color:var(--lo)}
+.winb{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--done);color:var(--done-ink)}
+.prim{display:flex;align-items:center;justify-content:center;width:100%;height:48px;padding:0 12px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-family:Archivo,sans-serif;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 14px;border:1.5px solid var(--field-line);border-radius:12px;background:transparent;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sec{font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:13px;line-height:1.4;color:var(--muted)}
+.fchip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--field-line);background:var(--field);color:var(--ink);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.vseg{display:inline-flex;gap:2px;padding:3px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
+.vseg button{height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.vseg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+/* Judge Advisor wide shell */
+.top{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px}
+.shell{flex:1;min-height:0;display:flex}
+.rail{flex:none;width:224px;display:flex;flex-direction:column;gap:14px;padding:16px 0;background:var(--surface);border-right:1px solid var(--line)}
+.rl{padding:0 20px;margin-bottom:4px;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ri{position:relative;display:flex;align-items:center;gap:12px;height:44px;margin-right:12px;padding:0 12px 0 20px;border-radius:0 10px 10px 0;color:var(--muted);text-decoration:none;font-size:15px;font-weight:500}
+.ri svg{flex:none}
+.ri[aria-current]{background:var(--accent-t);color:var(--ink)}
+.ri[aria-current]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.ri[aria-current] svg{color:var(--accent)}
+.rc{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
+.rb{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--waiting);color:var(--waiting-ink);font-size:12px;font-weight:500;line-height:22px;text-align:center}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:14px;padding:20px 24px 24px;overflow:hidden}
+.main>*{flex:none}
+.tit{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;min-height:40px}
+.tit h1{font-family:Archivo,sans-serif;font-weight:700;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.meta{font-size:14px;color:var(--muted)}
+.meta b{font-weight:500;color:var(--ink)}
+.priv{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.fg{display:flex;align-items:center;gap:10px}
+.fg .cl{font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fchips{display:flex;gap:6px}
+.dr{flex:none;width:340px;display:flex;flex-direction:column;gap:12px;padding:16px 18px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.dr h2{font-family:Archivo,sans-serif;font-weight:700;font-size:26px;line-height:1.1}
+.dr h2 span{display:block;margin-top:2px;font-family:'Fira Sans',sans-serif;font-weight:400;font-size:16px}
+.dst{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;color:var(--muted)}
+.dst b{font-weight:500;color:var(--ink)}
+.qs{display:flex;flex-direction:column;gap:8px}
+.qs li{padding:8px 10px;border-radius:10px;background:var(--field);border:1px solid var(--line);font-size:14px;line-height:1.4}
+.qs li b{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+.also{font-size:13px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);text-align:center}
+.cmpn{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+/* phone shell */
+.ph{width:375px}
+.ptop{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px}
+.menu{flex:none;width:44px;height:44px;margin:0 2px 0 -10px;border:0;border-radius:12px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.sbar{position:relative;flex:none;height:44px;display:flex;align-items:center;gap:10px;padding:0 16px 0 17px;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sbar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.sbar svg{color:var(--accent)}
+.sbar b{font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.sbar .rc{margin-left:auto}
+.mbar{flex:none;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.mm{display:flex;flex-direction:column;line-height:1;margin-right:2px}
+.mm span{margin-bottom:3px;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mm b{font-family:Archivo,sans-serif;font-weight:700;font-size:28px;line-height:1;letter-spacing:-.01em}
+.pbody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+.pbody>*{flex:none}
+.tabs{flex:none;height:64px;display:flex;background:var(--surface);border-top:1px solid var(--line)}
+.tab{position:relative;flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:500}
+.tab[aria-current]{color:var(--accent)}
+.tab[aria-current]::before{content:"";position:absolute;top:-1px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.sg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);border:1.5px solid var(--line)}
+.sg button{flex:1;min-width:0;height:44px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.sg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.chs{display:flex;gap:6px;overflow:hidden;margin:0 -16px;padding:0 16px}
+.ch{display:inline-flex;align-items:center;gap:6px;flex:none;height:44px;padding:0 14px;border:1.5px solid var(--field-line);border-radius:999px;background:var(--field);color:var(--ink);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.ch small{font-family:'Fira Sans',sans-serif;font-weight:500;font-size:12px;color:var(--muted)}
+.ch[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ch[aria-pressed="true"] small{color:var(--on-accent)}
+
+.vrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.srt{display:flex;align-items:center;gap:10px}
+.srt .cl{font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cols{display:flex;align-items:flex-start;gap:20px}
+.aw{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.ap{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.ap.dec{border-color:var(--done-l)}
+.g{display:grid;grid-template-columns:52px 50px minmax(0,1fr) 40px 40px 54px 72px 104px 66px;column-gap:6px;align-items:center;padding:0 12px 0 14px}
+.aph{height:38px}
+.aph h2{grid-column:1/4;font-family:Archivo,sans-serif;font-weight:700;font-size:16px;line-height:1.2}
+.aph .c{text-align:center;font-size:11.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.aph .c small{font-size:11px;letter-spacing:0;text-transform:none;margin-left:1px}
+.aph .st{grid-column:8/10;text-align:right;font-size:12.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.aph .st.ok{color:var(--done-quiet)}
+.nr{display:grid;grid-template-columns:52px 50px minmax(0,1fr) 40px 40px 54px 72px 104px 66px;column-gap:6px;align-items:center;width:100%;height:44px;padding:0 12px 0 14px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.nr:hover{background:var(--hover)}
+li.sel{background:var(--accent-t);box-shadow:inset 3px 0 0 var(--accent)}
+.rk{display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.rk b{font-family:Archivo,sans-serif;font-weight:700;font-size:17px}
+.rk small{font-size:11px;color:var(--muted);white-space:nowrap}
+.why{display:flex;flex-direction:column;gap:1px;padding:0 12px 8px 128px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.why b{font-weight:500;color:var(--lo)}
+.qn{font-size:13.5px;color:var(--muted)}
+.tg{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 8px 0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--muted);font-family:Archivo,sans-serif;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.tg .sw{position:relative;flex:none;width:38px;height:22px;border-radius:11px;background:var(--field-line)}
+.tg .sw b{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink)}
+.tg.on{border-color:var(--accent);color:var(--ink)}
+.tg.on .sw{background:var(--accent)}
+.tg.on .sw b{left:19px;background:var(--on-accent)}
+.nr .n{font-family:Archivo,sans-serif;font-weight:700;font-size:16px}
+.nr .nm{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px}
+.nr .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr .winb{width:18px;height:18px}
+.nr .v{text-align:center;font-size:14px}
+.nr .tt{font-family:Archivo,sans-serif;font-weight:700;font-size:15px;white-space:nowrap}
+.nr .tt small{margin-left:1px;font-family:'Fira Sans',sans-serif;font-weight:400;font-size:11px;color:var(--muted)}
+.nr .fc{display:flex;min-width:0}
+.nr .jc{font-size:12px;color:var(--muted);white-space:nowrap}
+.key{display:flex;flex-direction:column;gap:8px;padding:4px 2px 0}
+.key .kr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;color:var(--muted)}
+.key .kr .kl{margin-right:2px}
+.key .kr .kg{margin-left:10px}
+.key p{font-size:12.5px;line-height:1.45;color:var(--muted)}
+.dr h3.sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:2px}
+.dr h3.sec b{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink)}
+.sc{display:flex;flex-direction:column;gap:6px}
+.sc li{display:grid;grid-template-columns:minmax(0,1fr) 72px 46px;align-items:center;column-gap:10px;font-size:13.5px}
+.sc .bar{height:6px;border-radius:3px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.sc .bar i{display:block;height:100%;border-radius:3px;background:var(--muted)}
+.sc b{text-align:right;font-weight:500}
+.sc b small{font-size:11.5px;font-weight:400;color:var(--muted)}
+.flr{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--muted)}
+.rvbox .by{font-size:12.5px;color:var(--muted)}
+.prim{font-size:16px}
+
+</style>
+</helmet>
+<div class="jq" style="width:1280px;height:1640px" data-theme="dark">
+<header class="top"><div class="who"><span class="av"><img src="/avatars/judge-advisor.jpg" alt="" width="28" height="28"></span><span class="who-t"><b>Judge Advisor</b><span>Alex Morgan</span></span></div><div class="top-r"><span class="live"><i aria-hidden="true"></i>Live</span><button type="button" class="signout">Sign out</button></div></header>
+<div class="rule" aria-hidden="true"></div>
+<div class="shell">
+<nav class="rail" aria-label="Judge Advisor sections"><div><h2 class="rl">Live</h2><ul><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg><span>Floor</span><b class="rb">3</b></a></li><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"></path></svg><span>Referee</span><span class="rc">9</span></a></li></ul></div><div><h2 class="rl">Setup</h2><ul><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 0 1 0 5.6M18.5 14.8c1.7.8 2.7 2.4 2.7 4.2"></path></svg><span>Teams</span><span class="rc">48</span></a></li><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 4v16M15 4v16"></path></svg><span>Panels</span><span class="rc">4</span></a></li><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M5.6 5.6l12.8 12.8"></path></svg><span>Conflicts</span><span class="rc">5</span></a></li><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19h16"></path></svg><span>Import</span></a></li></ul></div><div><h2 class="rl">Results</h2><ul><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20V10"></path></svg><span>Scores</span></a></li><li><a class="ri" href="#" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5"></path></svg><span>Awards</span><span class="rc">1/11</span></a></li><li><a class="ri" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg><span>Activity</span></a></li></ul></div></nav>
+<main class="main">
+<div class="tit"><h1>Awards</h1><p class="meta">Middle School · all panels · <b>1 of 11</b> decided · 14 nominations for 8 teams</p><p class="priv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg>Winners stay private to you until the ceremony</p></div>
+<p class="qn">For the deliberation room: shown on a shared screen with every judge.</p>
+<div class="fbar"><div class="fg" role="group" aria-label="Division"><span class="cl" aria-hidden="true">Division</span><div class="fchips"><button type="button" class="fchip" aria-pressed="false">ES</button><button type="button" class="fchip" aria-pressed="true">MS</button><button type="button" class="fchip" aria-pressed="false">HS</button><button type="button" class="fchip" aria-pressed="false">Blended</button></div></div><div class="fg" role="group" aria-label="Judging panel"><span class="cl" aria-hidden="true">Panel</span><div class="fchips"><button type="button" class="fchip" aria-pressed="true">All panels</button><button type="button" class="fchip" aria-pressed="false">Panel 1</button><button type="button" class="fchip" aria-pressed="false">Panel 2</button><button type="button" class="fchip" aria-pressed="false">Panel 3</button></div></div></div>
+<div class="vrow"><div class="vseg" role="group" aria-label="View"><button type="button" aria-pressed="false">Matrix</button><button type="button" aria-pressed="true">By award</button></div><div class="srt"><span class="cl" aria-hidden="true">Sort nominees by</span><div class="vseg" role="group" aria-label="Sort nominees by"><button type="button" aria-pressed="true">Total</button><button type="button" aria-pressed="false">Notebook</button><button type="button" aria-pressed="false">Interview</button><button type="button" aria-pressed="false">Backing</button></div><button type="button" class="tg on" role="switch" aria-checked="true"><span>Show reasons</span><i class="sw" aria-hidden="true"><b></b></i></button></div></div>
+<div class="cols">
+<div class="aw">
+<section class="ap" aria-label="Excellence Award">
+<header class="g aph"><h2>Excellence</h2><span class="c">Nb<small>/64</small></span><span class="c">Int<small>/12</small></span><span class="c">Total<small>/76</small></span><span class="st">3 nominees</span></header>
+<ul><li><button type="button" class="nr" aria-pressed="false" aria-label="5150Z Sparky, rank 1 of all, 1 in Panel 1, Excellence, total 69 of 76, Top, Good conduct ×2, P1, 2 judges"><span class="rk"><b>1</b><small>P1 · 1</small></span><b class="n">5150Z</b><span class="nm"><span class="t">Sparky</span></span><span class="v">58</span><span class="v">11</span><span class="v tt">69<small>/76</small></span><span class="band b-top">Top</span><span class="fc"><span class="sp s-good sm">Good ×2</span></span><span class="jc">2 judges</span></button><p class="why"><span><b>Dana Whitfield</b> “Clear notebook and a calm, confident interview.”</span></p></li><li class="sel"><button type="button" class="nr" aria-pressed="true" aria-label="8080V Velocity, rank 2 of all, 1 in Panel 2, Excellence, total 62 of 76, Strong, Warning ×1, marked for review, P2, 2 judges"><span class="rk"><b>2</b><small>P2 · 1</small></span><b class="n">8080V</b><span class="nm"><span class="t">Velocity</span><svg class="pn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Marked for review"><path d="M6 21V3"></path><path d="M6 4.5l12 5-12 5" fill="currentColor"></path></svg></span><span class="v">52</span><span class="v">10</span><span class="v tt">62<small>/76</small></span><span class="band b-strong">Strong</span><span class="fc"><span class="sp s-warn sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19L12 3.5zM12 10v4.5M12 17.2v.01"></path></svg>Warning ×1</span></span><span class="jc">2 judges</span></button><p class="why"><span><b>Sam Rivera</b> “Explained every strategy change clearly.”</span><span><b>Priya Nair</b> “Every member could answer for the robot.”</span></p></li><li><button type="button" class="nr" aria-pressed="false" aria-label="1108 Circuit Breakers, rank 3 of all, 2 in Panel 1, Excellence, total 58 of 76, Strong, P1, 1 + JA"><span class="rk"><b>3</b><small>P1 · 2</small></span><b class="n">1108</b><span class="nm"><span class="t">Circuit Breakers</span></span><span class="v">48</span><span class="v">10</span><span class="v tt">58<small>/76</small></span><span class="band b-strong">Strong</span><span class="fc"></span><span class="jc">1 + JA</span></button><p class="why"><span><b>Marcus Obi</b> “Detailed test log, iterated twice on the intake.”</span></p></li></ul>
+</section><section class="ap" aria-label="Design Award">
+<header class="g aph"><h2>Design</h2><span class="c">Nb<small>/64</small></span><span class="c">Int<small>/12</small></span><span class="c">Total<small>/76</small></span><span class="st">3 nominees</span></header>
+<ul><li><button type="button" class="nr" aria-pressed="false" aria-label="8080V Velocity, rank 2 of all, 1 in Panel 2, Design, total 62 of 76, Strong, Warning ×1, marked for review, P2, 1 judge"><span class="rk"><b>2</b><small>P2 · 1</small></span><b class="n">8080V</b><span class="nm"><span class="t">Velocity</span><svg class="pn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Marked for review"><path d="M6 21V3"></path><path d="M6 4.5l12 5-12 5" fill="currentColor"></path></svg></span><span class="v">52</span><span class="v">10</span><span class="v tt">62<small>/76</small></span><span class="band b-strong">Strong</span><span class="fc"><span class="sp s-warn sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19L12 3.5zM12 10v4.5M12 17.2v.01"></path></svg>Warning ×1</span></span><span class="jc">1 judge</span></button><p class="why"><span><b>Priya Nair</b> “Each change tied back to a test result.”</span></p></li><li><button type="button" class="nr" aria-pressed="false" aria-label="1108 Circuit Breakers, rank 3 of all, 2 in Panel 1, Design, total 58 of 76, Strong, P1, 2 judges"><span class="rk"><b>3</b><small>P1 · 2</small></span><b class="n">1108</b><span class="nm"><span class="t">Circuit Breakers</span></span><span class="v">48</span><span class="v">10</span><span class="v tt">58<small>/76</small></span><span class="band b-strong">Strong</span><span class="fc"></span><span class="jc">2 judges</span></button></li><li><button type="button" class="nr" aria-pressed="false" aria-label="2011A Gear Gremlins, rank 4 of all, 1 in Panel 3, Design, total 53 of 76, Middle, Minor ×1 · SG2, P3, 1 judge"><span class="rk"><b>4</b><small>P3 · 1</small></span><b class="n">2011A</b><span class="nm"><span class="t">Gear Gremlins</span></span><span class="v">44</span><span class="v">9</span><span class="v tt">53<small>/76</small></span><span class="band b-middle">Middle</span><span class="fc"><span class="sp s-minor sm">Minor · SG2</span></span><span class="jc">1 judge</span></button><p class="why"><span><b>Lena Ortiz</b> “Strong before and after photos in Optimize.”</span></p></li></ul>
+</section><section class="ap dec" aria-label="Think Award">
+<header class="g aph"><h2>Think</h2><span class="c">Nb<small>/64</small></span><span class="c">Int<small>/12</small></span><span class="c">Total<small>/76</small></span><span class="st ok">Decided</span></header>
+<ul><li><button type="button" class="nr" aria-pressed="false" aria-label="6036D Nuts &amp; Bolts, rank 5 of all, 2 in Panel 2, Think, total 48 of 76, Middle, Good conduct ×1, P2, 2 judges, winner"><span class="rk"><b>5</b><small>P2 · 2</small></span><b class="n">6036D</b><span class="nm"><span class="t">Nuts &amp; Bolts</span><span class="winb" role="img" aria-label="Winner"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span><span class="v">38</span><span class="v">10</span><span class="v tt">48<small>/76</small></span><span class="band b-middle">Middle</span><span class="fc"><span class="sp s-good sm">Good ×1</span></span><span class="jc">2 judges</span></button><p class="why"><span><b>Sam Rivera</b> “Rewrote their plan after a failed match.”</span></p></li><li><button type="button" class="nr" aria-pressed="false" aria-label="4410C Robo Rangers, rank – of all, – in Panel 3, Think, total 10 of 12, Strong, P3, 1 judge"><span class="rk"><b>–</b><small>P3 · –</small></span><b class="n">4410C</b><span class="nm"><span class="t">Robo Rangers</span></span><span class="v mut">—<i class="sr">notebook ungraded</i></span><span class="v">10</span><span class="v tt">10<small>/12</small></span><span class="band b-strong">Strong</span><span class="fc"></span><span class="jc">1 judge</span></button></li></ul>
+</section><section class="ap" aria-label="Build Award">
+<header class="g aph"><h2>Build</h2><span class="c">Nb<small>/64</small></span><span class="c">Int<small>/12</small></span><span class="c">Total<small>/76</small></span><span class="st">1 nominee</span></header>
+<ul><li><button type="button" class="nr" aria-pressed="false" aria-label="2011A Gear Gremlins, rank 4 of all, 1 in Panel 3, Build, total 53 of 76, Middle, Minor ×1 · SG2, P3, 2 judges"><span class="rk"><b>4</b><small>P3 · 1</small></span><b class="n">2011A</b><span class="nm"><span class="t">Gear Gremlins</span></span><span class="v">44</span><span class="v">9</span><span class="v tt">53<small>/76</small></span><span class="band b-middle">Middle</span><span class="fc"><span class="sp s-minor sm">Minor · SG2</span></span><span class="jc">2 judges</span></button><p class="why"><span><b>Tomas Reyes</b> “Sturdy drivetrain, rebuilt fast between matches.”</span></p></li></ul>
+</section><section class="ap" aria-label="Judges Award">
+<header class="g aph"><h2>Judges</h2><span class="c">Nb<small>/64</small></span><span class="c">Int<small>/12</small></span><span class="c">Total<small>/76</small></span><span class="st">2 nominees</span></header>
+<ul><li><button type="button" class="nr" aria-pressed="false" aria-label="1101R Rookies, rank 6 of all, 2 in Panel 3, Judges, total 45 of 76, Middle, P3, 2 judges"><span class="rk"><b>6</b><small>P3 · 2</small></span><b class="n">1101R</b><span class="nm"><span class="t">Rookies</span></span><span class="v">36</span><span class="v">9</span><span class="v tt">45<small>/76</small></span><span class="band b-middle">Middle</span><span class="fc"></span><span class="jc">2 judges</span></button><p class="why"><span><b>Lena Ortiz</b> “Rookies who taught each other everything.”</span></p></li><li><button type="button" class="nr" aria-pressed="false" aria-label="7700B Byte Me, rank 7 of all, 3 in Panel 2, Judges, total 24 of 76, Emerging, P2, 1 judge"><span class="rk"><b>7</b><small>P2 · 3</small></span><b class="n">7700B</b><span class="nm"><span class="t">Byte Me</span></span><span class="v">16</span><span class="v">8</span><span class="v tt">24<small>/76</small></span><span class="band b-emerging">Emerging</span><span class="fc"></span><span class="jc">1 judge</span></button></li></ul>
+</section><section class="ap" aria-label="Inspire Award">
+<header class="g aph"><h2>Inspire</h2><span class="c">Nb<small>/64</small></span><span class="c">Int<small>/12</small></span><span class="c">Total<small>/76</small></span><span class="st">1 nominee</span></header>
+<ul><li><button type="button" class="nr" aria-pressed="false" aria-label="7700B Byte Me, rank 7 of all, 3 in Panel 2, Inspire, total 24 of 76, Emerging, P2, 2 judges"><span class="rk"><b>7</b><small>P2 · 3</small></span><b class="n">7700B</b><span class="nm"><span class="t">Byte Me</span></span><span class="v">16</span><span class="v">8</span><span class="v tt">24<small>/76</small></span><span class="band b-emerging">Emerging</span><span class="fc"></span><span class="jc">2 judges</span></button></li></ul>
+</section><section class="ap" aria-label="Sportsmanship Award">
+<header class="g aph"><h2>Sportsmanship</h2><span class="c">Nb<small>/64</small></span><span class="c">Int<small>/12</small></span><span class="c">Total<small>/76</small></span><span class="st">2 nominees</span></header>
+<ul><li><button type="button" class="nr" aria-pressed="false" aria-label="5150Z Sparky, rank 1 of all, 1 in Panel 1, Sportsmanship, total 69 of 76, Top, Good conduct ×2, Ref, Good ×2"><span class="rk"><b>1</b><small>P1 · 1</small></span><b class="n">5150Z</b><span class="nm"><span class="t">Sparky</span></span><span class="v">58</span><span class="v">11</span><span class="v tt">69<small>/76</small></span><span class="band b-top">Top</span><span class="fc"><span class="sp s-good sm">Good ×2</span></span><span class="jc">from flags</span></button></li><li><button type="button" class="nr" aria-pressed="false" aria-label="6036D Nuts &amp; Bolts, rank 5 of all, 2 in Panel 2, Sportsmanship, total 48 of 76, Middle, Good conduct ×1, P2, 1 judge"><span class="rk"><b>5</b><small>P2 · 2</small></span><b class="n">6036D</b><span class="nm"><span class="t">Nuts &amp; Bolts</span></span><span class="v">38</span><span class="v">10</span><span class="v tt">48<small>/76</small></span><span class="band b-middle">Middle</span><span class="fc"><span class="sp s-good sm">Good ×1</span></span><span class="jc">1 judge</span></button></li></ul>
+</section>
+<div class="key"><div class="kr"><span class="kl">Bands</span><span class="band b-top">Top</span><span>≥85%</span><span class="band b-strong">Strong</span><span>≥70%</span><span class="band b-middle">Middle</span><span>≥50%</span><span class="band b-emerging">Emerging</span><span class="kg kl">Referee flags</span><span class="sp s-good sm">Good</span><span class="sp s-warn sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19L12 3.5zM12 10v4.5M12 17.2v.01"></path></svg>Warning</span><span class="sp s-minor sm">Minor</span><span class="sp s-dq sm">DQ</span><span class="kg kl"><svg class="pn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V3"></path><path d="M6 4.5l12 5-12 5" fill="currentColor"></path></svg></span><span>Marked for review</span></div>
+<p>Innovate, Amaze, Create and Energy have no nominations yet. No chip means no referee flags. Nb is out of 64 and Int out of 12; 4410C’s notebook is ungraded, so it lists last. Rank: the big number is the rank in the division across all panels, the small one is the rank inside the team’s own panel.</p></div>
+</div>
+<aside class="dr" aria-label="Excellence · 8080V">
+<p class="eyebrow">Excellence · Middle School</p>
+<h2>8080V<span>Velocity</span></h2>
+<p class="dst"><span>Rank <b>2</b> of all · <b>1</b> in Panel 2</span><span><b>62/76</b></span><span class="band b-strong">Strong</span></p>
+<h3 class="sec"><span>Notebook</span><b>52/64</b></h3>
+<ul class="sc"><li><span class="sl">Organization</span><span class="bar" aria-hidden="true"><i style="width:88%"></i></span><b>14<small>/16</small></b></li><li><span class="sl">Define</span><span class="bar" aria-hidden="true"><i style="width:83%"></i></span><b>10<small>/12</small></b></li><li><span class="sl">Develop Solutions</span><span class="bar" aria-hidden="true"><i style="width:81%"></i></span><b>13<small>/16</small></b></li><li><span class="sl">Optimize</span><span class="bar" aria-hidden="true"><i style="width:75%"></i></span><b>9<small>/12</small></b></li><li><span class="sl">Reflection</span><span class="bar" aria-hidden="true"><i style="width:75%"></i></span><b>6<small>/8</small></b></li></ul>
+<h3 class="sec"><span>Interview</span><b>10/12</b></h3>
+<ul class="sc"><li><span class="sl">Explain your learning</span><span class="bar" aria-hidden="true"><i style="width:83%"></i></span><b>5<small>/6</small></b></li><li><span class="sl">Worked with others</span><span class="bar" aria-hidden="true"><i style="width:83%"></i></span><b>5<small>/6</small></b></li></ul>
+<h3 class="sec">Referee flags</h3>
+<p class="flr"><span class="sp s-warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19L12 3.5zM12 10v4.5M12 17.2v.01"></path></svg>Warning ×1</span><span>GG17 · Q19 · by Jordan Lee</span></p>
+<div class="rvbox"><p class="h"><svg class="pn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V3"></path><path d="M6 4.5l12 5-12 5" fill="currentColor"></path></svg>Marked for review</p><p>“Notebook pages look copied from last season”</p><p class="by">Sam Rivera</p></div>
+<h3 class="sec">Why Panel 2 nominated them</h3>
+<ul class="qs"><li><b>Sam Rivera</b>“Explained every strategy change clearly.”</li><li><b>Priya Nair</b>“Every member could answer for the robot.”</li></ul>
+<p class="also">Also nominated for Design · 1 judge</p>
+<button type="button" class="prim">Give Excellence to 8080V</button>
+<p class="note">You can change it until the ceremony.</p>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
