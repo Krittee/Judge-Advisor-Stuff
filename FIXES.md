@@ -4,7 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | Not yet (375 preview only) | Local, not released |
+| 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | iPhone Simulator only | Local, not released |
 | 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`..`943d1ae` | iPhone Simulator only | Live in 2.2.5 (PR #24, 2026-11-30) |
 | 2026-11-24 | [Mark a team for review (2.2.4)](#mark-a-team-for-review-224-2026-11-24) | `0948176`, `d0e2b8b` | Not yet (simulator only) | Live in 2.2.4 (PR #23, 2026-11-24) |
 | 2026-11-22 | [Teams: move old plain Middle School to IQ or V5RC](#teams-move-old-plain-middle-school-to-iq-or-v5rc-2026-11-22) | `5190f9d`..`1dd7b05` | Not yet (375 preview only) | Live in 2.2.3 (PR #22, 2026-11-22) |
@@ -57,6 +57,7 @@ New tests for `LanguageTag` (no size unchanged, row, large, unknown language), Q
 
 - `npm test`: 2091 tests, 2090 pass, 1 skipped (the Postgres suite); `tsc` and `eslint` clean.
 - Browser pane, on a copy of the data with Panel C requests in English and Thai: judge Queue, team sheet and desk at 375 and 1280, light and dark. Measured: tags centred on their rows, 8px from the button, row line 1 on one line, no sideways scroll.
+- iPhone 18 Pro simulator (iOS Safari), light and dark: judge Queue (hero, Waiting, With us, Booked, Not in queue), team sheet and desk Now tab.
 
 ### Commit / status
 
