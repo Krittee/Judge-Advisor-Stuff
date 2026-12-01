@@ -4,7 +4,8 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`..`943d1ae` | iPhone Simulator only | Local, not released |
+| 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | iPhone Simulator only | Local, not released |
+| 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`..`943d1ae` | iPhone Simulator only | Live in 2.2.5 (PR #24, 2026-11-30) |
 | 2026-11-24 | [Mark a team for review (2.2.4)](#mark-a-team-for-review-224-2026-11-24) | `0948176`, `d0e2b8b` | Not yet (simulator only) | Live in 2.2.4 (PR #23, 2026-11-24) |
 | 2026-11-22 | [Teams: move old plain Middle School to IQ or V5RC](#teams-move-old-plain-middle-school-to-iq-or-v5rc-2026-11-22) | `5190f9d`..`1dd7b05` | Not yet (375 preview only) | Live in 2.2.3 (PR #22, 2026-11-22) |
 | 2026-11-22 | [Awards: Recall all](#awards-recall-all-2026-11-22) | `6eae9c9` | Not yet (375 preview only) | Live in 2.2.3 (PR #22, 2026-11-22) |
@@ -32,6 +33,35 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 | 2026-10-31 | [Referee console scrolls the whole page on iPhone Safari](#referee-console-scrolls-the-whole-page-on-iphone-safari-2026-10-31) | `4415991` | Not yet | Live in 2.0.1 |
 | 2026-10-31 | [Referee Today tab: show only today's flags](#referee-today-tab-show-only-todays-flags-2026-10-31) | `e465303` | Yes | Live in 2.0.1 |
 | 2026-10-31 | [JA phone Sections sheet was empty](#ja-phone-sections-sheet-was-empty-2026-10-31) | `cfd7eb5` | Yes | Live in 2.0.1 |
+
+---
+
+## Interview language big on the judge Queue (2.2.6) (2026-12-01)
+
+### Problem / request
+
+A judge, via the user: "When they are requesting an interview, whether it's EN/TH, they can't find it … it's just too small … maybe bigger on the right-hand side?" The judge's Queue rows (Waiting, With us, Booked) showed no language at all; only the hero card had a 24px grey "TH" tag, and the team sheet had it inside its grey subtitle.
+
+### Fix
+
+- `LanguageTag` gains an optional `size`: "row" (40 × 34, 15px) and "large" (52 × 44, 18px), an outlined tag in the ink colour (language is not a status, so no status colour; EN and TH look the same). It reads "Interview language: English" to a screen reader. With no size it renders as before (JA, Coordinator, team page, desk team line unchanged).
+- Judge Queue rows with a request: the row tag just left of the action button (or the Booked time). Not-in-queue rows: none. Line 2 of a row now ends in "…" (it was cut mid-word).
+- Hero: the large tag top-right, centred over the score / "not scored", clear of the status pill; the small tag left the meta row.
+- Team sheet: the large tag beside the score; the language left the subtitle.
+- Queue desk "Waiting now" rows: the tag moved from mid-line to the right, just left of Undo.
+- UI only: no API, type, store or `postgres.ts` change. Spec and reference boards: `design/interview-language-visible/`.
+
+### Testing
+
+New tests for `LanguageTag` (no size unchanged, row, large, unknown language), Queue rows (EN and TH tags, none when not in the queue, tag just left of the button), the hero (large tag, also without a rubric), the team sheet subtitle and the desk waiting rows. The pinned team sheet markup test was updated.
+
+- `npm test`: 2091 tests, 2090 pass, 1 skipped (the Postgres suite); `tsc` and `eslint` clean.
+- Browser pane, on a copy of the data with Panel C requests in English and Thai: judge Queue, team sheet and desk at 375 and 1280, light and dark. Measured: tags centred on their rows, 8px from the button, row line 1 on one line, no sideways scroll.
+- iPhone 18 Pro simulator (iOS Safari), light and dark: judge Queue (hero, Waiting, With us, Booked, Not in queue), team sheet and desk Now tab.
+
+### Commit / status
+
+`fce9aee` (design), `88bbd81` (UI) on `claude/interview-language-visible-d779ea`. Local, not released.
 
 ---
 

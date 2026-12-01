@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { ReviewMarkControl } from "@/components/ReviewMark";
 import { markOf, type MarkViewer } from "@/components/reviewMarkLogic";
+import { LanguageTag } from "@/components/Language";
 import { Banner, formatClock } from "@/components/ui";
 import { useRubricScoring } from "@/components/useRubricScoring";
 import { useTeamRecord } from "@/components/useTeamRecord";
@@ -212,8 +213,7 @@ function Body({
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
   // A deleted note stays in the list as an Undo line until the sheet closes.
   const newestFirst = [...notes.filter((n) => !removed.some((r) => r.id === n.id)), ...removed].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const language = languages.find((l) => l.id === request?.language)?.short;
-  const sub = [categoryLabel, language, team.pit ? `Pit ${team.pit}` : null].filter(Boolean).join(" · ");
+  const sub = [categoryLabel, team.pit ? `Pit ${team.pit}` : null].filter(Boolean).join(" · ");
 
   return (
     <>
@@ -225,6 +225,7 @@ function Body({
             <p className="jg-nm">{team.name}</p>
             {sub ? <p className="jg-sub">{sub}</p> : null}
           </div>
+          {request ? <LanguageTag size="large" language={request.language} languages={languages} /> : null}
           {max > 0 ? (
             <div className="jg-sh-tot">
               <b>

@@ -125,7 +125,9 @@ test("the hero is the longest-waiting team, with On our way as its primary actio
   assert.match(h, /<span class="jg-sc jg-s-requested">Requesting a judge<\/span>/);
   assert.match(h, /<h2 class="jg-hn">9882K<\/h2><p class="jg-hname">Torque Titans<\/p>/);
   assert.match(h, /Developing/);
-  assert.match(h, /EN/);
+  // The language is the large tag in the right column, not a small grey ptag.
+  assert.match(h, /<div class="jg-hid-r"><span role="img" aria-label="Interview language: English" title="English" class="lg-tag lg-xl">EN<\/span><div class="jg-hscore"><span class="jg-ns">not scored<\/span>/);
+  assert.doesNotMatch(h, /<span class="jg-ptag">EN<\/span>/);
   assert.match(h, /Pit 14 · <b class="jg-wt">waiting 6 min<\/b>/);
   assert.match(h, /“We’ll be at the practice field until 10:40”/);
   // The button wears the colour of the status it moves the team to.
@@ -524,6 +526,38 @@ test("with no slots today, Today names the date the panel's slots are on", () =>
   assert.doesNotMatch(markup, /jg-now|jg-sl|booked/, "no timeline for another day");
 });
 
+test("a hero on a panel with no rubric still shows the large language tag", () => {
+  const h = hero(queue([card(titans, request(titans, "requested"), { total: 0, max: 0, scored: false })]));
+  assert.match(h, /<div class="jg-hid-r"><span role="img" aria-label="Interview language: English" title="English" class="lg-tag lg-xl">EN<\/span><\/div>/);
+});
+
+test("queue rows with a request carry their language tag; a not-in-queue row has none", () => {
+  const th = [...languages, { id: "th", label: "Thai", short: "TH" }];
+  const markup = renderToStaticMarkup(
+    <QueueTab
+      cards={[
+        card(titans, request(titans, "requested", { requested_at: ago(9) })),
+        card(byteMe, request(byteMe, "requested", { requested_at: ago(2), language: "th" })),
+        card(gremlins, request(gremlins, "requested", { requested_at: ago(4) })),
+        card(quantum, null),
+      ]}
+      completed={new Set()}
+      categories={categories}
+      languages={th}
+      flags={[]}
+      flagKinds={flagKinds}
+      now={NOW}
+      busy={null}
+      {...handlers}
+    />,
+  );
+  const rowOf = (n: string) => markup.split('<div class="jg-qrow').find((r) => r.includes(`<b>${n}</b>`)) ?? "";
+  assert.match(rowOf("7700B"), /<\/span><\/span><span role="img" aria-label="Interview language: Thai" title="Thai" class="lg-tag">TH<\/span>/, "after the text, before the button");
+  assert.match(rowOf("7700B"), /lg-tag">TH<\/span><\/button><button type="button" class="jg-go/, "just left of the action button");
+  assert.match(rowOf("2011A"), /aria-label="Interview language: English" title="English" class="lg-tag">EN<\/span>/);
+  assert.doesNotMatch(rowOf("9090Q"), /lg-tag|Interview language/);
+});
+
 /* ---- the team sheet ------------------------------------------------------- */
 
 const sheetProps = { request: null, categories, languages, flags: [], flagKinds, ask: async () => true, onClose: noop };
@@ -536,7 +570,8 @@ test("closed, the sheet is an empty native dialog; open, it is a labelled modal 
   const markup = renderToStaticMarkup(<TeamSheet team={titans} {...sheetProps} request={request(titans, "requested")} />);
   const labelledby = markup.match(/<dialog[^>]*aria-labelledby="([^"]+)"/)?.[1];
   assert.ok(labelledby);
-  assert.match(markup, new RegExp(`<h2 id="${labelledby}">9882K</h2><p class="jg-nm">Torque Titans</p><p class="jg-sub">Developing · EN · Pit 14</p>`));
+  assert.match(markup, new RegExp(`<h2 id="${labelledby}">9882K</h2><p class="jg-nm">Torque Titans</p><p class="jg-sub">Developing · Pit 14</p>`));
+  assert.match(markup, /<\/div><span role="img" aria-label="Interview language: English" title="English" class="lg-tag lg-xl">EN<\/span><button type="button" class="jg-x"/, "the large tag sits between the id and the close button");
   assert.match(markup, /<button type="button" class="jg-x" aria-label="Close">/);
   assert.match(markup, /Private to judges and the Judge Advisor\./);
   assert.match(markup, /role="group" aria-label="Team sheet sections"/);

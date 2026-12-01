@@ -21,6 +21,7 @@ Newest first. Each version links to its section below.
 
 | Version | Live on | PR | Merge commit | What |
 |---|---|---|---|---|
+| [2.2.5](#version-225-compare-nominees-on-the-ja-awards-tab) | 2026-11-30 | [#24](https://github.com/Krittee/Judge-Advisor-Stuff/pull/24) | `824ede3` | JA Awards tab compares nominees: ranks, scores, flags, review mark |
 | [2.2.4](#version-224-mark-a-team-for-review) | 2026-11-24 | [#23](https://github.com/Krittee/Judge-Advisor-Stuff/pull/23) | `6899e43` | Judges and the JA can mark a team for review (red) |
 | [2.2.3](#version-223-recall-all-and-the-middle-school-mover) | 2026-11-22 | [#22](https://github.com/Krittee/Judge-Advisor-Stuff/pull/22) | `1a2a8ac` | Recall all; Middle School mover for old data |
 | [2.2.2](#version-222-iq-and-v5rc-middle-school-are-separate-divisions) | 2026-11-22 | [#21](https://github.com/Krittee/Judge-Advisor-Stuff/pull/21) | `09e11c8` | IQ Middle School and V5RC Middle School are separate divisions; desk tabs back |
@@ -39,6 +40,19 @@ first numbered 2.2.0 and shipped as 2.1.3. Individual bug fixes are logged in
 `FIXES.md`.
 
 ---
+
+## Version 2.2.5: Compare nominees on the JA Awards tab
+
+Live 2026-11-30 via PR #24, merged as `824ede3`; version bump `161476f`.
+
+- **Deliberation compare** (JA only, By award view, Standard and Blended):
+  each nominee shows its rank among all teams in the award's scope and in its
+  panel, Notebook, Interview and Total with its band, referee flags and the
+  review mark. Code `e10a988`..`943d1ae`.
+- **Sort** by Total, Notebook, Interview or Backing (winner stays first,
+  unscored last) and a **reasons toggle** for the judges' nomination reasons.
+- Client-side only. Neon Postgres 2158/2158; iPhone 18 Pro simulator, light
+  and dark.
 
 ## Version 2.2.4: Mark a team for review
 
