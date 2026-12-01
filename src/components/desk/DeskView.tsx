@@ -443,13 +443,11 @@ export function DeskView(p: DeskViewProps) {
                           <span className={r.status === "requested" ? "dk-wt" : "dk-el"}>
                             <Elapsed since={r.requested_at} />
                           </span>
-                          <span className="dk-lt">
-                            <LanguageTag language={r.language} languages={languages} />
-                          </span>
                           <span>{panelById.get(r.panel_id ?? "")?.name ?? "—"}</span>
                         </span>
                       </span>
                     </div>
+                    <LanguageTag size="row" language={r.language} languages={languages} />
                     {r.status === "requested" ? (
                       <button type="button" className="dk-quiet" aria-label={`Undo request for ${t.number}`} onClick={() => p.onUndo(r.id)} title="Undo a mis-entry. Only works before judges acknowledge it.">
                         Undo

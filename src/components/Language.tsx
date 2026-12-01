@@ -7,9 +7,31 @@ export type { Language };
 export { languageNames } from "@/lib/presets";
 
 /** The language an interview will run in, as a small outlined tag in the colour around it. */
-export function LanguageTag({ language, languages }: { language: string; languages: Language[] }) {
+export function LanguageTag({
+  language,
+  languages,
+  size,
+}: {
+  language: string;
+  languages: Language[];
+  /** "row" and "large" draw the bigger, named tag used on queue rows and headers. */
+  size?: "row" | "large";
+}) {
   const found = languages.find((l) => l.id === language);
   if (!found) return null;
+
+  if (size) {
+    return (
+      <span
+        role="img"
+        aria-label={"Interview language: " + found.label}
+        title={found.label}
+        className={size === "large" ? "lg-tag lg-xl" : "lg-tag"}
+      >
+        {found.short}
+      </span>
+    );
+  }
 
   return (
     <span

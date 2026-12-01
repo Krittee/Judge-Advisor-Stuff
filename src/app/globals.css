@@ -1914,7 +1914,9 @@ body:has(.judge) > .theme-toggle:hover {
 .jg-hid-t { min-width: 0; }
 .jg-hn { font-weight: 700; font-size: 40px; line-height: 1; letter-spacing: -0.01em; }
 .jg-hname { margin-top: 4px; font-size: 17px; line-height: 1.25; }
+.jg-hid-r { display: flex; flex: none; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; }
 .jg-hscore { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 4px; }
+.jg-hid-r .jg-hscore { align-items: center; }
 .jg-hscore b { font-weight: 700; font-size: 26px; line-height: 1; }
 .jg-hscore small { color: var(--ink-subtle); font-weight: 500; font-size: 14px; }
 .jg-hmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-subtle); font-size: 13px; }
@@ -1967,7 +1969,9 @@ body:has(.judge) > .theme-toggle:hover {
 .jg-q1 { display: flex; min-width: 0; align-items: baseline; gap: 8px; }
 .jg-q1 b { flex: none; font-weight: 700; font-size: 20px; }
 .jg-q1 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-.jg-q2 { display: flex; align-items: center; gap: 6px; overflow: hidden; color: var(--ink-subtle); font-size: 12.5px; white-space: nowrap; }
+/* Block, not flex: text-overflow only ends a block's inline text with "…", and the language tag leaves line 2 less room. */
+.jg-q2 { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--ink-subtle); font-size: 12.5px; white-space: nowrap; }
+.jg-q2 > .jg-dot { margin-right: 6px; vertical-align: middle; }
 .jg-q2 b { color: var(--ink); font-weight: 500; }
 .jg-done { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .jg-done summary {
@@ -2049,6 +2053,7 @@ body:has(.judge) > .theme-toggle:hover {
 .jg-sh-id h2 { font-weight: 700; font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; }
 .jg-nm { margin-top: 3px; font-size: 16px; line-height: 1.2; }
 .jg-sub { color: var(--ink-subtle); font-size: 12.5px; }
+.jg-sh-h > .lg-tag { margin-top: 2px; }
 .jg-sh-tot { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 2px; }
 .jg-sh-tot b { font-weight: 700; font-size: 24px; line-height: 1; }
 .jg-sh-tot small { color: var(--ink-subtle); font-weight: 500; font-size: 14px; }
@@ -2510,6 +2515,15 @@ body:has(.mk) > .theme-toggle:hover {
 .co-held { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--ink-subtle); font-size: 13px; line-height: 1.4; }
 .co-ro { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--ink-subtle); font-size: 13px; line-height: 1.4; }
 .co-ro svg { flex: none; margin-top: 2px; }
+
+/* LanguageTag with a size: the outlined, ink-coloured tag on queue rows (row) and headers (xl). */
+.lg-tag {
+  display: inline-flex; flex: none; width: 40px; height: 34px; align-items: center; justify-content: center; padding-left: 0.04em;
+  border: 1.5px solid color-mix(in oklch, var(--ink) 55%, transparent); border-radius: 8px; color: var(--ink);
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 15px; line-height: 1; letter-spacing: 0.04em;
+}
+.lg-xl { width: 52px; height: 44px; border-radius: 10px; font-size: 18px; }
+.dk-qrow > .lg-tag:last-child { margin-right: 8px; }
 
 /* A language tag is neutral: LanguageTag draws it in the ink around it. */
 .co-lts { display: inline-flex; gap: 4px; color: var(--ink); }

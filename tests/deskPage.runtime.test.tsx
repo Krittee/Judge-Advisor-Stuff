@@ -156,6 +156,15 @@ test("Now lists who is waiting, with Undo only on a request judges have not ackn
   assert.doesNotMatch(m, /Booked later/);
 });
 
+test("Waiting now rows carry the row language tag after the text, just left of Undo; the mid-line tag is gone", () => {
+  const m = view({ requests: [req({}), req({ id: "r2", team_id: byte.id, status: "acknowledged", language: "th" })] });
+  const rows = m.match(/<li class="dk-qrow[^"]*">[\s\S]*?<\/li>/g)!;
+  assert.equal(rows.length, 2);
+  assert.match(rows[0], /<\/div><span role="img" aria-label="Interview language: English" title="English" class="lg-tag">EN<\/span><button type="button" class="dk-quiet" aria-label="Undo request for 9882K"/);
+  assert.match(rows[1], /<\/div><span role="img" aria-label="Interview language: ไทย" title="ไทย" class="lg-tag">ไทย<\/span><\/li>$/, "no Undo once acknowledged");
+  assert.doesNotMatch(rows.join(""), /dk-lt/, "no tag inside the second line");
+});
+
 test("with nothing typed the buttons are there but off; a number that is not on the roster gets only the error", () => {
   const empty = view({ number: "" });
   assert.deepEqual(labelled(empty, /^Request ·/).map((b) => b.disabled), [true, true]);

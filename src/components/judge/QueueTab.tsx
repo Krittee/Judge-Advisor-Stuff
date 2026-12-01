@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
+import { LanguageTag } from "@/components/Language";
 import { FlagSummary } from "@/components/Flags";
 import { MarkedPennant } from "@/components/ReviewMark";
 import { formatMinutes, slotLabel } from "@/components/ui";
@@ -288,7 +289,6 @@ function Hero({
   const action = primaryAction(status);
   const mine = flags.filter((f) => f.team_id === team.id);
   const lead = leadFlag(mine, flagKinds);
-  const language = languages.find((l) => l.id === request.language)?.short;
   const category = categories.find((c) => c.id === team.category)?.label;
   const working = busy === request.id;
 
@@ -311,27 +311,29 @@ function Hero({
             {marked ? <MarkedPennant size={16} /> : null}
           </p>
         </div>
-        {score.max > 0 ? (
-          <div className="jg-hscore">
-            {/* A team with no marks is not on 0: say so, rather than print a number that reads as a real score. */}
-            {score.scored ? (
-              <>
-                <b>
-                  {score.total}
-                  <small>/{score.max}</small>
-                </b>
-                <BandPill {...score} />
-              </>
-            ) : (
-              <span className="jg-ns">not scored</span>
-            )}
-          </div>
-        ) : null}
+        <div className="jg-hid-r">
+          <LanguageTag size="large" language={request.language} languages={languages} />
+          {score.max > 0 ? (
+            <div className="jg-hscore">
+              {/* A team with no marks is not on 0: say so, rather than print a number that reads as a real score. */}
+              {score.scored ? (
+                <>
+                  <b>
+                    {score.total}
+                    <small>/{score.max}</small>
+                  </b>
+                  <BandPill {...score} />
+                </>
+              ) : (
+                <span className="jg-ns">not scored</span>
+              )}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="jg-hmeta">
         {category ? <span className="jg-ptag">{category}</span> : null}
-        {language ? <span className="jg-ptag">{language}</span> : null}
         <span>
           {[team.pit ? `Pit ${team.pit}` : null, heroWhen(request, now)]
             .filter(Boolean)
@@ -408,6 +410,7 @@ function Timer({ since, now }: { since: string; now: number }) {
 function Row({
   card,
   categories,
+  languages,
   markedIds,
   now,
   busy,
@@ -467,6 +470,7 @@ function Row({
           </span>
           <span className="jg-q2">{line}</span>
         </span>
+        {request ? <LanguageTag size="row" language={request.language} languages={languages} /> : null}
         {status === "scheduled" && request?.slot_start ? (
           <span className="jg-sc jg-s-scheduled">{slotLabel(request.slot_start)}</span>
         ) : null}
