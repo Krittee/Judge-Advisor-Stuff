@@ -2,7 +2,8 @@
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useConfirm } from "@/components/ConfirmDialog";
-import { FlagSummary, type FlagKind } from "@/components/Flags";
+import { FlagList, FlagSummary, type FlagKind } from "@/components/Flags";
+import { flagsWorstFirst } from "@/components/judge/logic";
 import { BandPill, ChevronDown, CloseIcon } from "@/components/judge/parts";
 import { hhmm } from "@/components/marketing/marketingLogic";
 import { sentUnder } from "@/lib/releases";
@@ -25,7 +26,6 @@ import {
   compareOf,
   conductIn,
   conductKeyText,
-  conductLine,
   conductText,
   decidedCount,
   decidedText,
@@ -173,6 +173,7 @@ export function AwardsTab({
   // By award: how each card's nominees are sorted, and whether their reasons show. Kept for the session, as the view is.
   const [sort, setSort] = useState<SortKey>("total");
   const [reasons, setReasons] = useState(false);
+  const [folded, setFolded] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const { ask, dialog } = useConfirm();
@@ -293,6 +294,8 @@ export function AwardsTab({
           onSort={setSort}
           reasons={reasons}
           onReasons={setReasons}
+          folded={folded}
+          onFold={(key) => setFolded((f) => (f.includes(key) ? f.filter((k) => k !== key) : [...f, key]))}
           sel={sel?.key ? (sel as BlendedSel) : null}
           onSelect={setSel}
           wide={wide}
@@ -1376,19 +1379,6 @@ export function NomineePanel({
       ) : detail.conduct.length ? null : (
         <p className="ja-aw-also">No judge is nominating {team.number} for {award.label} any more.</p>
       )}
-      {detail.conduct.length ? (
-        <>
-          <h3 className="ja-aw-sec ja-aw-good">Good conduct from referees</h3>
-          <ul className="ja-aw-qs ja-aw-gc">
-            {detail.conduct.map((f) => (
-              <li key={f.id}>
-                <b>{conductLine(f)}</b>
-                {f.body ? `“${f.body}”` : <span className="ja-aw-q0">No note</span>}
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
       <p className="ja-aw-also">
         {detail.alsoFor.length ? `Also nominated for ${detail.alsoFor.map((a) => a.label).join(", ")} · ` : ""}
         {referee.good || referee.caution ? (
@@ -1401,6 +1391,12 @@ export function NomineePanel({
           "No referee flags"
         )}
       </p>
+      {flags.length ? (
+        <>
+          <h3 className="ja-aw-sec">From the field</h3>
+          <FlagList flags={flagsWorstFirst(flags, flagKinds)} kinds={flagKinds} />
+        </>
+      ) : null}
       {detail.addable.length ? (
         <div className="ja-selw">
           <select

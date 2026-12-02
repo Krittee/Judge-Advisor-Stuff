@@ -1,7 +1,6 @@
 import { kindCounts, type FlagKind } from "@/components/Flags";
 import type { Ask } from "@/components/judge/logic";
 import { goodConductTeams, GOOD_CONDUCT, GOOD_CONDUCT_MIN, SPORTSMANSHIP } from "@/lib/awards";
-import { matchReference } from "@/lib/match";
 import { sameDecision } from "@/lib/releases";
 import { judgeKey } from "@/lib/roster";
 import { awardKey, awardPairs, awardsUnder, scopeKeys, WHOLE_EVENT } from "@/lib/eventSetup";
@@ -207,10 +206,6 @@ export function backing(judges: number, conduct: number, ja = 0, jaWord = "JA"):
 
 /** The same in full words, for a label. */
 export const backingText = (judges: number, conduct: number, ja = 0): string => Object.values(backing(judges, conduct, ja, "Judge Advisor")).filter(Boolean).join(", ");
-
-/** One Good conduct flag in the side panel: who saw it and at which match. */
-export const conductLine = (f: Pick<FlagRow, "author" | "match_type" | "match_number">): string =>
-  [f.author, matchReference(f.match_type, f.match_number)].filter(Boolean).join(" · ");
 
 export type PanelChip = { id: string; label: string; count: number };
 
@@ -490,11 +485,12 @@ export const hasText = (has: Pick<AwardView, "label">[]): string => `Already has
 /** "Has Amaze": what the matrix row says in place of the team's name once it has won. */
 export const holdsText = (has: Pick<AwardView, "label">[]): string => `Has ${has.map((a) => a.label).join(", ")}`;
 
-/** What a team's referee flags say beside a nomination: Good conduct in green, the worst of the rest in amber. Neither: "No referee flags". */
+/** What a team's referee flags say beside a nomination: Good conduct in green, the rest, worst first, in amber. Neither: "No referee flags". */
 export function refereeLine(flags: FlagRow[], kinds: FlagKind[]): { good: string | null; caution: string | null } {
   const counts = kindCounts(flags, kinds);
-  const say = (c?: (typeof counts)[number]) => (c ? `${c.kind.label} ×${c.count}` : null);
-  return { good: say(counts.find((c) => c.kind.id === "good")), caution: say(counts.find((c) => c.kind.id !== "good")) };
+  const say = (c: (typeof counts)[number]) => `${c.kind.label} ×${c.count}`;
+  const good = counts.find((c) => c.kind.id === "good");
+  return { good: good ? say(good) : null, caution: counts.filter((c) => c.kind.id !== "good").map(say).join(", ") || null };
 }
 
 /** "Notebook 55/64", "Interview 11/12" and the total, from the ranked row the Scores tab draws. Nothing before the scores have loaded. */

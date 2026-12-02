@@ -21,6 +21,7 @@ Newest first. Each version links to its section below.
 
 | Version | Live on | PR | Merge commit | What |
 |---|---|---|---|---|
+| [2.2.6](#version-226-the-interview-language-is-big-and-on-the-right) | 2026-12-01 | [#25](https://github.com/Krittee/Judge-Advisor-Stuff/pull/25) | `15b5867` | Big EN/TH interview language tag for judges and the desk |
 | [2.2.5](#version-225-compare-nominees-on-the-ja-awards-tab) | 2026-11-30 | [#24](https://github.com/Krittee/Judge-Advisor-Stuff/pull/24) | `824ede3` | JA Awards tab compares nominees: ranks, scores, flags, review mark |
 | [2.2.4](#version-224-mark-a-team-for-review) | 2026-11-24 | [#23](https://github.com/Krittee/Judge-Advisor-Stuff/pull/23) | `6899e43` | Judges and the JA can mark a team for review (red) |
 | [2.2.3](#version-223-recall-all-and-the-middle-school-mover) | 2026-11-22 | [#22](https://github.com/Krittee/Judge-Advisor-Stuff/pull/22) | `1a2a8ac` | Recall all; Middle School mover for old data |
@@ -40,6 +41,15 @@ first numbered 2.2.0 and shipped as 2.1.3. Individual bug fixes are logged in
 `FIXES.md`.
 
 ---
+
+## Version 2.2.6: The interview language is big and on the right
+
+Live 2026-12-01 via PR #25, merged as `15b5867`; version bump `ef19f52`.
+
+- Judges couldn't find whether an interview runs in EN or TH. The language is
+  now a large outlined tag on the right of judge Queue rows, the next-team
+  card, the team sheet header and the desk's waiting rows. Code `88bbd81`.
+- Screens only. iPhone 18 Pro simulator, light and dark.
 
 ## Version 2.2.5: Compare nominees on the JA Awards tab
 

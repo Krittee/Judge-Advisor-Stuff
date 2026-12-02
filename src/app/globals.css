@@ -4519,7 +4519,6 @@ body:has(.admin) > .theme-toggle:hover {
 .ja-aw-qs .ja-aw-ql { display: flex; align-items: center; gap: 8px; white-space: normal; }
 .ja-aw-qt { min-width: 0; flex: 1; white-space: pre-line; }
 .ja-aw-rm { flex: none; margin: -8px -4px -8px 0; }
-.ja-aw-gc li { border-color: color-mix(in srgb, var(--done) 55%, transparent); background: color-mix(in srgb, var(--done) 10%, transparent); }
 .ja-aw-also { margin: 0; color: var(--ink-subtle); font-size: 13px; }
 .ja-aw-good { color: var(--done-quiet); }
 .ja-aw-caut { color: var(--caution-quiet); }
@@ -4567,6 +4566,10 @@ body:has(.admin) > .theme-toggle:hover {
 .ja-aw-bh .ja-aw-cst { font-weight: 400; }
 .ja-aw-halves { display: grid; grid-template-columns: minmax(0, 1fr); }
 .ja-aw-half { display: flex; min-width: 0; flex-direction: column; border-top: 1px solid var(--line); }
+.ja-aw-fold { display: flex; max-width: 100%; min-width: 0; min-height: 44px; align-items: center; gap: 7px; padding: 0; background: transparent; color: inherit; font: inherit; text-align: left; white-space: nowrap; }
+.ja-aw-fold > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ja-aw-fold svg { flex: none; color: var(--ink-subtle); }
+.ja-aw-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .ja-aw-hn { display: flex; grid-column: 1; min-width: 0; align-items: center; gap: 7px; font-size: 14.5px; white-space: nowrap; }
 .ja-aw-scope {
   display: inline-flex; height: 22px; flex: none; align-items: center; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink-subtle);
@@ -4593,7 +4596,7 @@ body:has(.admin) > .theme-toggle:hover {
 /* Compare (v2.2.5, design/deliberation-compare/): beside each nominee its rank (in the teams the award is decided over, and in its panel), Notebook, Interview, Total with
    its band, referee flags and the red review pennant, and under it, when Show reasons is on, each nominator's reason. Each row lays itself out by the width of its own list
    item: two lines (rank, number, name, Total and band; then Nb and Int, flags, panel and backing) in a phone's card, in half of a blended block or beside the side panel,
-   one line with fixed columns, under a column header, from 640px of card (the columns plus a name that never gets less than 112px, so a card too narrow for that takes two lines instead of squeezing the name; the panel tag is dropped there, the rank cell says it). Colour stays signal: bands and flag chips keep their own, red is the pennant alone. */
+   one line with fixed columns, under a column header, from 650px of card (the columns plus a name that never gets less than 112px, so a card too narrow for that takes two lines instead of squeezing the name; the panel tag is dropped there, the rank cell says it). Colour stays signal: bands and flag chips keep their own, red is the pennant alone. */
 .ja-aw-srt { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
 .ja-aw-srt .ja-aw-seg button { padding: 0 4px; }
 .ja-aw-cmpc { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
@@ -4603,13 +4606,13 @@ body:has(.admin) > .theme-toggle:hover {
 .ja-aw-ap li.ja-aw-ch { border-top: 0; }
 .ja-aw-ch > div { display: none; }
 .ja-aw-cmp { align-items: flex-start; min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
-.ja-aw-rk { display: flex; flex: none; width: 40px; flex-direction: column; line-height: 1.1; }
+.ja-aw-rk { display: flex; flex: none; width: 52px; flex-direction: column; line-height: 1.1; }
 .ja-aw-r1 { font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
-.ja-aw-rk small { color: var(--ink-subtle); font-size: 11px; white-space: nowrap; }
+.ja-aw-rk small { color: var(--ink-subtle); font-size: 11px; overflow-wrap: anywhere; }
 .ja-aw-bd { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
 .ja-aw-l1 { display: flex; min-width: 0; align-items: center; gap: 6px; }
 .ja-aw-l2 { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink-subtle); font-size: 12.5px; }
-.ja-aw-cmp .ja-aw-nm { display: flex; align-items: center; gap: 6px; }
+.ja-aw-cmp .ja-aw-nm { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; row-gap: 4px; }
 .ja-aw-cmp .ja-aw-n1 { min-width: 0; }
 .ja-aw-tt { flex: none; font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif; font-weight: 700; font-size: 17px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ja-aw-tt small { font-family: var(--font-fira), ui-sans-serif, system-ui, sans-serif; font-weight: 400; font-size: 12px; color: var(--ink-subtle); }
@@ -4620,11 +4623,11 @@ body:has(.admin) > .theme-toggle:hover {
 .ja-aw-vi::before { content: "· "; }
 .ja-aw-fc { display: inline-flex; min-width: 0; }
 .ja-aw-bk { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; white-space: nowrap; }
-.ja-aw-why { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0 12px 8px 62px; color: var(--ink-subtle); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.ja-aw-why { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0 12px 8px 74px; color: var(--ink-subtle); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .ja-aw-why p { margin: 0; }
 .ja-aw-why b { color: var(--ink-muted); font-weight: 500; }
-@container (min-width: 640px) {
-  .ja-aw-cmp { display: grid; grid-template-columns: 40px 58px minmax(112px, 1fr) 38px 38px 54px 68px 92px 64px; align-items: center; column-gap: 6px; min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+@container (min-width: 650px) {
+  .ja-aw-cmp { display: grid; grid-template-columns: 52px 58px minmax(112px, 1fr) 38px 38px 54px 68px 92px 64px; align-items: center; column-gap: 6px; min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
   .ja-aw-bd, .ja-aw-l1, .ja-aw-l2 { display: contents; }
   .ja-aw-rk { grid-column: 1; grid-row: 1; width: auto; }
   .ja-aw-l1 > b { grid-column: 2; grid-row: 1; }
@@ -4639,14 +4642,14 @@ body:has(.admin) > .theme-toggle:hover {
   .ja-aw-bk .ja-aw-ptag:not(.ja-aw-dv) { display: none; }
   .ja-aw-bk { grid-column: 9; grid-row: 1; flex-wrap: wrap; margin-left: 0; white-space: normal; }
   .ja-aw-ch > div {
-    display: grid; grid-template-columns: 40px 58px minmax(112px, 1fr) 38px 38px 54px 68px 92px 64px; align-items: center; column-gap: 6px; height: 32px; padding: 0 12px 0 14px;
+    display: grid; grid-template-columns: 52px 58px minmax(112px, 1fr) 38px 38px 54px 68px 92px 64px; align-items: center; column-gap: 6px; height: 32px; padding: 0 12px 0 14px;
     border-top: 1px solid var(--line); color: var(--ink-subtle); font-weight: 500; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
   }
   .ja-aw-ch span:nth-child(1) { grid-column: 4; text-align: center; }
   .ja-aw-ch span:nth-child(2) { grid-column: 5; text-align: center; }
   .ja-aw-ch span:nth-child(3) { grid-column: 6; }
   .ja-aw-ch small { margin-left: 1px; font-size: 11px; letter-spacing: 0; text-transform: none; }
-  .ja-aw-why { padding-left: 124px; }
+  .ja-aw-why { padding-left: 136px; }
 }
 
 @media (min-width: 1024px) {
@@ -4698,8 +4701,8 @@ body:has(.admin) > .theme-toggle:hover {
 
 /* From 1280px an award given in each division has room for its halves side by side, hairline between; the half's header stacks the division over its Send controls */
 @media (min-width: 1280px) {
-  .ja-aw-halves { grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
-  .ja-aw-half + .ja-aw-half { border-left: 1px solid var(--line); }
+  .ja-aw-halves { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+  .ja-aw-half { box-shadow: -1px 0 0 var(--line); }
   .ja-aw-half .ja-aw-aph { display: flex; min-height: 0; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 8px 8px 14px; }
   .ja-aw-half .ja-aw-hr { justify-content: flex-start; margin-left: -4px; }
   .ja-aw-half .ja-aw-nsend { max-width: none; margin-right: 0; text-align: left; }
