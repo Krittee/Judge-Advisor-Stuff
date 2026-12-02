@@ -57,7 +57,7 @@ New test: a team with a DQ, a Minor and a Good conduct flag shows them worst fir
 
 - Mocked both looks (full record and one line each) in the real side panel first; the user picked the full record.
 - `npm test` 2094 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
-- Browser at 375 (light and dark) and 1640 (the 340px side panel, nothing overflows). iPhone Simulator (iPhone 18 Pro, Safari): the list reads cleanly in the drawer. Not yet on a real iPhone.
+- Browser at 375 (light and dark) and 1640 (the 340px side panel, nothing overflows). iPhone Simulator (iPhone 18 Pro, Safari): the list reads cleanly in the drawer, and the count line reads "Good conduct ×2, Disqualified ×1, Minor violation ×2" in light and dark (`cf92147`). Not yet on a real iPhone.
 
 ### Commit / status
 
