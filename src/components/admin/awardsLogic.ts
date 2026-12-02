@@ -1,7 +1,6 @@
 import { kindCounts, type FlagKind } from "@/components/Flags";
 import type { Ask } from "@/components/judge/logic";
 import { goodConductTeams, GOOD_CONDUCT, GOOD_CONDUCT_MIN, SPORTSMANSHIP } from "@/lib/awards";
-import { matchReference } from "@/lib/match";
 import { sameDecision } from "@/lib/releases";
 import { judgeKey } from "@/lib/roster";
 import { awardKey, awardPairs, awardsUnder, scopeKeys, WHOLE_EVENT } from "@/lib/eventSetup";
@@ -207,10 +206,6 @@ export function backing(judges: number, conduct: number, ja = 0, jaWord = "JA"):
 
 /** The same in full words, for a label. */
 export const backingText = (judges: number, conduct: number, ja = 0): string => Object.values(backing(judges, conduct, ja, "Judge Advisor")).filter(Boolean).join(", ");
-
-/** One Good conduct flag in the side panel: who saw it and at which match. */
-export const conductLine = (f: Pick<FlagRow, "author" | "match_type" | "match_number">): string =>
-  [f.author, matchReference(f.match_type, f.match_number)].filter(Boolean).join(" · ");
 
 export type PanelChip = { id: string; label: string; count: number };
 

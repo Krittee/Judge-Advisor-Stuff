@@ -4519,7 +4519,6 @@ body:has(.admin) > .theme-toggle:hover {
 .ja-aw-qs .ja-aw-ql { display: flex; align-items: center; gap: 8px; white-space: normal; }
 .ja-aw-qt { min-width: 0; flex: 1; white-space: pre-line; }
 .ja-aw-rm { flex: none; margin: -8px -4px -8px 0; }
-.ja-aw-gc li { border-color: color-mix(in srgb, var(--done) 55%, transparent); background: color-mix(in srgb, var(--done) 10%, transparent); }
 .ja-aw-also { margin: 0; color: var(--ink-subtle); font-size: 13px; }
 .ja-aw-good { color: var(--done-quiet); }
 .ja-aw-caut { color: var(--caution-quiet); }

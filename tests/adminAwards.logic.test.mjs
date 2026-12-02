@@ -14,7 +14,6 @@ import {
   clearQuestion,
   conductIn,
   conductKeyText,
-  conductLine,
   conductText,
   decidedCount,
   decidedText,
@@ -737,8 +736,6 @@ test("the words: Good conduct x3, the key's x2+, and what backs a nominee", () =
   assert.deepEqual(backing(0, 0), { judges: "Withdrawn", conduct: null }, "a winner nobody backs any more");
   assert.equal(backingText(1, 2), "1 judge, Good conduct ×2");
   assert.equal(backingText(0, 3), "Good conduct ×3");
-  assert.equal(conductLine({ author: "Jordan Lee", match_type: "Q", match_number: "23" }), "Jordan Lee · Q23");
-  assert.equal(conductLine({ author: "Jordan Lee", match_type: null, match_number: null }), "Jordan Lee", "a flag from before matches were recorded");
 });
 
 test("the header and the All panels chip count each Good conduct team once, alongside the judges' nominations", () => {
