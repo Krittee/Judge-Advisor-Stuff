@@ -1,5 +1,19 @@
 ## Rules from corrections
 
 - Always render seat plan rows on a single line, regardless of how many columns an event has.
-- Always show /agent-window when starting a new window.
-- Keep the main chat window light to save its context: it only coordinates. Split any real work (design, building, fixing, audits, research, reviews) into a nested window (its own session), open it in split view, and have it report back to the main chat. The main chat checks each result (tests, diff) and merges or releases only when the user says so. Quick questions and one-line edits can stay in the main chat.
+
+## Verification commands
+- npm test, npm run typecheck and npm run lint must all pass on the branch before reporting a task as done.
+
+## Release pattern
+- On "release": create a version-X.Y.Z branch, wait for the "Vercel" check to pass, merge with a merge commit, then check the live site.
+
+## Database
+- Any change to src/lib/db/postgres.ts needs a Neon Postgres run before release. The URL is in .env.test.local. The test database gets wiped.
+
+## Data and files
+- Test on a copy of the data, never on .data/.
+- Never commit Pixel-Art-Role-Avatars-HD/.
+
+## Patch notes
+- Artifact: "Judge Queue Updates" — https://claude.ai/artifact/PsTGuorF4B8Ku3Zww8jYeF
