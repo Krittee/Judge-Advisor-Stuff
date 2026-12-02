@@ -4,7 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | Not yet (browser preview only) | Local, not released |
+| 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Local, not released |
 | 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | iPhone Simulator only | Live in 2.2.6 (PR #25, 2026-12-01) |
 | 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`..`943d1ae` | iPhone Simulator only | Live in 2.2.5 (PR #24, 2026-11-30) |
 | 2026-11-24 | [Mark a team for review (2.2.4)](#mark-a-team-for-review-224-2026-11-24) | `0948176`, `d0e2b8b` | Not yet (simulator only) | Live in 2.2.4 (PR #23, 2026-11-24) |
@@ -59,7 +59,8 @@ Cause found by reproducing on a copy of the data (a Blended event with two divis
 
 - Tests: the compare styles test now checks 650px, the 52px column and the new width budget. New tests check that the card no longer has the old class, that the name row stays a row and wraps, that the rank wraps, the stacking rule, the toggle open and folded (Decided and Send stay), and no motion on the toggle.
 - `npm test` 2093 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
-- Browser, before and after, at 1640, 1440, 1280, 640 and 375, light and dark: no overlap, no clipped names or Winner tags, no sideways scroll. Not yet on the iPhone.
+- Browser, before and after, at 1640, 1440, 1280, 640 and 375, light and dark: no overlap, no clipped names or Winner tags, no sideways scroll.
+- iPhone Simulator (iPhone 18 Pro, Safari), light and dark: rows read cleanly, the panel rank wraps under the rank without touching the number, the Winner tag sits under the name, chips wrap tidily, and the show/hide toggle folds and reopens a division by touch with Decided and Send still showing. Not yet on a real iPhone.
 
 ### Commit / status
 
