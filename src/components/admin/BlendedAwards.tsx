@@ -52,6 +52,7 @@ import {
   type SortKey,
   type View,
 } from "./awardsLogic";
+import { ChevronDown } from "@/components/judge/parts";
 import { markOf } from "@/components/reviewMarkLogic";
 import { divisionTag } from "./floorLogic";
 import type { RankedRow } from "./scoresLogic";
@@ -115,6 +116,8 @@ export function BlendedLists({
   onMarkNoWinner,
   onClearNoWinner,
   onNominate,
+  folded = [],
+  onFold = noop,
 }: {
   awards: AwardView[];
   divisions: string[];
@@ -139,6 +142,9 @@ export function BlendedLists({
   onMarkNoWinner: (awardId: string, key: string) => void;
   onClearNoWinner: (awardId: string, key: string) => void;
   onNominate: (awardId: string, teamId: string) => void;
+  /** Division halves folded shut, as `${award.id}:${key}`; every half starts open. */
+  folded?: string[];
+  onFold?: (key: string) => void;
 }) {
   const scoped = scopedHas(winners);
 
@@ -178,26 +184,34 @@ export function BlendedLists({
         if (award.blendedScope === "division") {
           const done = awardKeys(award, divisions, "blended").every((key) => lists.get(key)?.get(award.id)?.decided);
           return (
-            <section key={award.id} className={done ? "ja-aw-ap ja-aw-bk ja-aw-dec" : "ja-aw-ap ja-aw-bk"} aria-label={`${award.label} Award`}>
+            <section key={award.id} className={done ? "ja-aw-ap ja-aw-dec" : "ja-aw-ap"} aria-label={`${award.label} Award`}>
               <header className="ja-aw-bh">
                 <h2 title={award.blurb}>{award.label}</h2>
                 <span className="ja-aw-cst">Given once per division</span>
               </header>
-              <div className="ja-aw-halves" style={{ "--n": divisions.length } as React.CSSProperties}>
+              <div className="ja-aw-halves">
                 {divisions.map((key) => {
                   const p = part(award, key);
                   if (!p) return null;
+                  const foldKey = `${award.id}:${key}`;
+                  const bodyId = `ja-aw-hb-${foldKey.replace(/\W/g, "-")}`;
+                  const open = !folded.includes(foldKey);
                   return (
                     <div key={key} className="ja-aw-half" role="group" aria-label={p.name}>
                       <header className="ja-aw-aph">
                         <h3 className="ja-aw-hn">
-                          {key}
-                          {p.locked ? <Locked /> : null}
+                          <button type="button" className="ja-aw-fold" aria-expanded={open} aria-controls={bodyId} aria-label={`${key}, ${open ? "hide" : "show"} nominees`} onClick={() => onFold(foldKey)}>
+                            <span>{key}</span>
+                            {p.locked ? <Locked /> : null}
+                            <ChevronDown />
+                          </button>
                         </h3>
                         {awardStatus(p.panel, p.state, p.row)}
                         {sendControls(award, p.name, p.state, p.row, p.panel.decided, p.held, p.send)}
                       </header>
-                      {p.body}
+                      <div id={bodyId} hidden={!open}>
+                        {p.body}
+                      </div>
                     </div>
                   );
                 })}
@@ -314,6 +328,8 @@ export function BlendedBoard({
   onSort = noop,
   reasons = false,
   onReasons = noop,
+  folded,
+  onFold,
   sel,
   onSelect,
   wide = true,
@@ -349,6 +365,9 @@ export function BlendedBoard({
   onSort?: (sort: SortKey) => void;
   reasons?: boolean;
   onReasons?: (on: boolean) => void;
+  /** By award: the folded division halves, kept by the tab for the session. */
+  folded?: string[];
+  onFold?: (key: string) => void;
   sel: BlendedSel | null;
   /** Null clears it. */
   onSelect: (sel: BlendedSel | null) => void;
@@ -529,6 +548,8 @@ export function BlendedBoard({
               onMarkNoWinner={onMarkNoWinner}
               onClearNoWinner={onClearNoWinner}
               onNominate={onNominate}
+              folded={folded}
+              onFold={onFold}
             />
           )}
         </div>

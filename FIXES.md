@@ -4,6 +4,8 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
+| 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Local, not released |
+| 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Local, not released |
 | 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | iPhone Simulator only | Live in 2.2.6 (PR #25, 2026-12-01) |
 | 2026-11-29 | [Awards: compare scores in the nominee lists (2.2.5)](#awards-compare-scores-in-the-nominee-lists-225-2026-11-29) | `e10a988`..`943d1ae` | iPhone Simulator only | Live in 2.2.5 (PR #24, 2026-11-30) |
 | 2026-11-24 | [Mark a team for review (2.2.4)](#mark-a-team-for-review-224-2026-11-24) | `0948176`, `d0e2b8b` | Not yet (simulator only) | Live in 2.2.4 (PR #23, 2026-11-24) |
@@ -33,6 +35,64 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 | 2026-10-31 | [Referee console scrolls the whole page on iPhone Safari](#referee-console-scrolls-the-whole-page-on-iphone-safari-2026-10-31) | `4415991` | Not yet | Live in 2.0.1 |
 | 2026-10-31 | [Referee Today tab: show only today's flags](#referee-today-tab-show-only-todays-flags-2026-10-31) | `e465303` | Yes | Live in 2.0.1 |
 | 2026-10-31 | [JA phone Sections sheet was empty](#ja-phone-sections-sheet-was-empty-2026-10-31) | `cfd7eb5` | Yes | Live in 2.0.1 |
+
+---
+
+## Awards side panel: referee flags in full (2.2.7) (2026-12-02)
+
+### Problem / request
+
+The Awards side panel (the drawer that opens on a nominee) only counted a team's referee flags ("Good conduct ×2, Disqualified ×1"). The Judge Advisor and judges could not see what the team actually did in the field.
+
+### Fix
+
+- Under the line "Also nominated for…", a team with at least one flag now has a "From the field" list: the same flag cards the Referee page shows (the kind, who flagged it and when, the match, "Match affecting", the rule with its rulebook title, and the referee's note).
+- Worst first, then newest. Read-only: no Edit or Remove here (those stay on the Referee page).
+- The one-line count above the list now names every kind of warning, worst first (for example "Disqualified ×1, Minor violation ×2"), not just the worst. "No referee flags" is unchanged. It works in both Standard and Blended events.
+- The green "Good conduct from referees" block on Sportsmanship is gone: those flags, with their notes, are in the new list. The small helper that wrote its "who · match" line was removed with it.
+
+### Testing
+
+New test: a team with a DQ, a Minor and a Good conduct flag shows them worst first with the rule title, the note and "Match affecting", and no Edit or Remove; a team with no flags has no "From the field". The old Good conduct block tests were updated.
+
+- Mocked both looks (full record and one line each) in the real side panel first; the user picked the full record.
+- `npm test` 2094 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
+- Browser at 375 (light and dark) and 1640 (the 340px side panel, nothing overflows). iPhone Simulator (iPhone 18 Pro, Safari): the list reads cleanly in the drawer, and the count line reads "Good conduct ×2, Disqualified ×1, Minor violation ×2" in light and dark (`cf92147`). Not yet on a real iPhone.
+
+### Commit / status
+
+`5c01379`. Local, not released.
+
+---
+
+## Awards: nominee rows squeezed in Blended halves (2.2.7) (2026-12-02)
+
+### Problem / request
+
+On the JA Awards tab, By award view, in a Blended event, the nominee rows (the 2.2.5 compare rows) looked squeezed in each division half: the name, pennant and Winner tag stacked and centred, the text was small, and a panel rank such as "A.Alpha · 1" ran into the team number.
+
+### Fix
+
+- The Blended award card carried an old unused class name that 2.2.5 later gave to the backing cell of a compare row, so the whole card was pushed right, centred and shrunk. The class is removed from the card.
+- The name, pennant and Winner tag now sit in a row in compare rows (an older Blended rule had stacked them).
+- The panel name under the rank now wraps onto a second small line instead of running on, and the rank cell is 12px wider (52px) so a normal panel name fits. The one-line layout starts at 650px of card (was 640px) and the reason lines are indented to match.
+- On narrow award cards (1280 and 1440 wide, beside the side panel) the divisions now stack one above the other instead of squeezing side by side. They sit side by side only when each gets at least 460px.
+- Each Blended division has a show/hide toggle on its name, open by default; it is remembered while the tab is open. The Decided status and Send / Recall stay visible when it is hidden.
+- On a phone the Winner pill moves under the team name when there is no room beside it, and a long division name is shortened with "…" so the toggle arrow stays visible.
+- CSS, one class name and the toggle only: no API, type or store change.
+
+### Testing
+
+Cause found by reproducing on a copy of the data (a Blended event with two divisions, winners, flags and a review mark) and reading the computed styles in the browser.
+
+- Tests: the compare styles test now checks 650px, the 52px column and the new width budget. New tests check that the card no longer has the old class, that the name row stays a row and wraps, that the rank wraps, the stacking rule, the toggle open and folded (Decided and Send stay), and no motion on the toggle.
+- `npm test` 2093 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
+- Browser, before and after, at 1640, 1440, 1280, 640 and 375, light and dark: no overlap, no clipped names or Winner tags, no sideways scroll.
+- iPhone Simulator (iPhone 18 Pro, Safari), light and dark: rows read cleanly, the panel rank wraps under the rank without touching the number, the Winner tag sits under the name, chips wrap tidily, and the show/hide toggle folds and reopens a division by touch with Decided and Send still showing. Not yet on a real iPhone.
+
+### Commit / status
+
+`fef2a1f`. Local, not released.
 
 ---
 

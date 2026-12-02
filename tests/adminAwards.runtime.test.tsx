@@ -9,6 +9,7 @@ import { ALL_PANELS, buildAwardPanels, buildMatrix, detailFor, hiddenNote, nomin
 import { withRanks } from "../src/components/admin/scoresLogic";
 import { rankTeams } from "../src/lib/ranking";
 import { rubrics } from "../src/lib/rubrics";
+import { ruleDisplayLabel } from "../src/lib/rules";
 import type { AppState, AwardsAdminView, FlagRow, ReleasedView, ReviewMark } from "../src/lib/types";
 import {
   adminNom, at, awards, breakers, byteMe, divisions, gearGrinders, hexAppeal, labRats, monitors, MS, nominations, panels, quiet, release, team, teams, torque, win, winners, HS,
@@ -540,13 +541,9 @@ test("By award: a Good conduct team's row says so in green in place of judges, a
 test("the side panel for a Good conduct team lists each flag with who saw it, the match and the note, in place of the judges' reasons", () => {
   const p = aside(board({ sel: sportsmanship(quiet.id), flags: conductFlags }));
   assert.match(p, /<h2 id="[^"]+">1111Q<span>Quiet Ones<\/span><\/h2>/);
-  assert.match(p, /<h3 class="ja-aw-sec ja-aw-good">Good conduct from referees<\/h3><ul class="ja-aw-qs ja-aw-gc">/);
-  const items = [...p.matchAll(/<li><b>([^<]*)<\/b>(.*?)<\/li>/g)].map((m) => [m[1], text(m[2])]);
-  assert.deepEqual(items, [
-    ["Ana Cruz · Q3", "“Lent the other alliance a cable.”"],
-    ["Jordan Lee · Q9", "No note"],
-    ["Ana Cruz · QF 2-1", "“Cheered for both teams.”"],
-  ]);
+  assert.doesNotMatch(p, /Good conduct from referees|ja-aw-gc/, "the old block is the From the field list now");
+  assert.match(p, /<h3 class="ja-aw-sec">From the field<\/h3>/);
+  for (const note of ["Lent the other alliance a cable.", "Cheered for both teams."]) assert.ok(p.includes(note), note);
   assert.doesNotMatch(p, /Why Panel|No judge is nominating/, "no judge, and no complaint about it");
   assert.match(p, /<p class="ja-aw-also"><span class="ja-aw-good">Good conduct ×3<\/span><\/p>/, "nothing else to be nominated for; the flags the line already shows");
   // The award can be given.
@@ -557,17 +554,14 @@ test("the side panel for a Good conduct team lists each flag with who saw it, th
 
 test("a team with a judge's nomination and the referees' flags gets both sections; another award's panel for it gets only the judges'", () => {
   const p = aside(board({ sel: sportsmanship(torque.id), flags: conductFlags }));
-  assert.match(p, /<h3 class="ja-aw-sec">Why Panel 2 nominated them<\/h3><ul class="ja-aw-qs"><li class="ja-aw-ql"><div class="ja-aw-qt"><b>Priya Nair<\/b><span class="ja-aw-q0">No reason given<\/span><\/div><button[^>]*>Remove<\/button><\/li><\/ul><h3 class="ja-aw-sec ja-aw-good">Good conduct from referees<\/h3>/);
-  assert.doesNotMatch(p.split("Good conduct from referees")[1].split("</ul>")[0], /Remove/, "a Good conduct flag is not a nomination: nothing to remove");
-  assert.deepEqual([...p.matchAll(/<ul class="ja-aw-qs ja-aw-gc">([\s\S]*?)<\/ul>/g)].map((m) => text(m[1])), ["Ana Cruz · Q4“Reset the field for the next match.”Jordan Lee · Q11No note"]);
+  assert.match(p, /<h3 class="ja-aw-sec">Why Panel 2 nominated them<\/h3><ul class="ja-aw-qs"><li class="ja-aw-ql"><div class="ja-aw-qt"><b>Priya Nair<\/b><span class="ja-aw-q0">No reason given<\/span><\/div><button[^>]*>Remove<\/button><\/li><\/ul>/);
+  assert.equal(p.match(/>Remove<\/button>/g)?.length, 1, "Priya's line only: a flag is not a nomination, so the From the field list has nothing to remove");
+  assert.ok(p.includes("Reset the field for the next match."), "the flag's note shows in From the field");
   assert.match(p, /<b>1111Q<\/b> Quiet Ones · <span class="ja-aw-good">Good conduct ×3<\/span><\/p>/, "the flag-only rival has no judges to count");
   assert.match(p, /Give Sportsmanship to 9882K/);
 
   const build = aside(board({ sel: { awardId: "build", teamId: torque.id }, flags: conductFlags }));
-  assert.doesNotMatch(build, /Good conduct from referees|ja-aw-gc/, "Good conduct counts for Sportsmanship alone");
   assert.match(build, /Also nominated for Sportsmanship · <span class="ja-aw-good">Good conduct ×2<\/span>/);
-  // One flag lists nothing.
-  assert.doesNotMatch(aside(board({ sel: sportsmanship(torque.id), flags: [flag(torque, "good")] })), /Good conduct from referees/);
 });
 
 test("the Give button hands a Good conduct nominee to the board like any other", () => {
@@ -822,9 +816,8 @@ test("colour is signal: green is a winner or a decided award, amber is a caution
   assert.match(block, /\.ja-aw-seg button\[aria-pressed="true"\] \{[^}]*background: var\(--accent\)/);
   assert.match(block, /\.ja-aw-prim \{[^}]*background: var\(--accent\)/);
   assert.doesNotMatch(block, /\.ja-aw-mk[^{]*\{[^}]*var\(--(?:done|caution|waiting|danger)/, "no hue on a nomination");
-  // The one exception is Good conduct from referees alone: a green dot, in the quiet green that reads on both themes, and a tinted card in the side panel.
+  // The one exception is Good conduct from referees alone: a green dot, in the quiet green that reads on both themes.
   assert.match(block, /\.ja-aw-gd \{ background: var\(--done-quiet\); \}/);
-  assert.match(block, /\.ja-aw-gc li \{ border-color: color-mix\(in srgb, var\(--done\) 55%, transparent\); background: color-mix\(in srgb, var\(--done\) 10%, transparent\); \}/);
   assert.match(block, /\.ja-aw-good \{ color: var\(--done-quiet\)/, "the text is the quiet green too");
 });
 
@@ -1168,14 +1161,14 @@ test("a team with no panel has no panel rank, and a panel is named in full for a
 test("the compare styles: a row lays itself out by its own width, red is the pennant alone, and there is no motion", () => {
   const block = css.slice(css.indexOf("/* @ja-block awards */"), css.indexOf("/* @ja-block activity */"));
   assert.match(block, /\.ja-aw-ap li \{ container-type: inline-size; \}/);
-  assert.match(block, /@container \(min-width: 640px\) \{[\s\S]*?\.ja-aw-cmp \{ display: grid;/);
+  assert.match(block, /@container \(min-width: 650px\) \{[\s\S]*?\.ja-aw-cmp \{ display: grid;/);
   assert.match(block, /\.ja-aw-cmp \{[^}]*min-height: 64px/, "two lines are 64px tall on a phone");
   assert.match(block, /@container[\s\S]*?\.ja-aw-bd, \.ja-aw-l1, \.ja-aw-l2 \{ display: contents; \}/);
   // One line only when the columns and a name of at least 112px fit; the name column never collapses. The panel tag goes (the rank cell says it), the division tag stays.
-  assert.match(block, /grid-template-columns: 40px 58px minmax\(112px, 1fr\) 38px 38px 54px 68px 92px 64px;/);
+  assert.match(block, /grid-template-columns: 52px 58px minmax\(112px, 1fr\) 38px 38px 54px 68px 92px 64px;/);
   assert.match(block, /\.ja-aw-bk \.ja-aw-ptag:not\(\.ja-aw-dv\) \{ display: none; \}/);
-  // 40 + 58 + 112 + 38 + 38 + 54 + 68 + 92 + 64 = 564, eight 6px gaps = 48, padding 14 + 12 = 26.
-  assert.ok(564 + 48 + 26 <= 640);
+  // 52 + 58 + 112 + 38 + 38 + 54 + 68 + 92 + 64 = 576, eight 6px gaps = 48, padding 14 + 12 = 26.
+  assert.ok(576 + 48 + 26 <= 650);
   const compare = block.slice(block.indexOf("/* Compare (v2.2.5"), block.indexOf("@media (min-width: 1024px)"));
   assert.doesNotMatch(compare, /--danger|transition|animation/, "no red of its own: the pennant is the 2.2.4 one");
   assert.match(css, /\.rv-pn \{[^}]*color: var\(--danger-quiet\)/);
@@ -1188,4 +1181,26 @@ test("the tab keeps Sort and Show reasons for the session and hands them, and th
   assert.match(tab, /marks: state\.reviewMarks \?\? \[\]/);
   assert.match(read("src/components/admin/BlendedAwards.tsx"), /marks: state\.reviewMarks \?\? \[\]/);
   assert.doesNotMatch(tab.slice(tab.indexOf("function CompareCells"), tab.indexOf("export function nomineeRows")), /fetch|call\(/, "reading only");
+});
+
+test("2.2.7: the side panel shows the team's referee flags in full under From the field, worst first, read-only", () => {
+  const kinds: AppState["flagKinds"] = [
+    { id: "good", label: "Good conduct", short: "Good", color: "emerald", severity: 0, requiresRule: false },
+    { id: "minor", label: "Minor", short: "Minor", color: "amber", severity: 2, requiresRule: true },
+    { id: "dq", label: "Disqualified", short: "DQ", color: "red", severity: 4, requiresRule: true },
+  ];
+  const detail = detailFor(excellence7700B, { awards, nominations, winners, teams, panels })!;
+  const html = (flags: FlagRow[]) =>
+    renderToStaticMarkup(<NomineePanel detail={detail} row={undefined} rubricList={rubricList} flags={flags} flagKinds={kinds} titleId="t" busy={false} onGive={noop} onClear={noop} onNominate={noop} onRemove={noop} />);
+  const mine = flag(byteMe, "good", { body: "Helped a rival rebuild.", created_at: "2026-10-20T12:00:00.000Z" });
+  const minor = flag(byteMe, "minor", { rule: "G1", ruleset: "v5rc", body: "Reset another team's field.", created_at: "2026-10-20T09:00:00.000Z" });
+  const dq = flag(byteMe, "dq", { rule: "G1", ruleset: "v5rc", match_affecting: true, body: "Entered the field early.", created_at: "2026-10-20T08:00:00.000Z" });
+  const h = html([mine, minor, dq]);
+  const field = h.slice(h.indexOf("From the field"));
+  assert.ok(h.includes("From the field"));
+  assert.ok(field.indexOf("Entered the field early.") < field.indexOf("Reset another team") && field.indexOf("Reset another team") < field.indexOf("Helped a rival"), "DQ, then Minor, then Good conduct");
+  assert.ok(field.includes(ruleDisplayLabel("G1", "v5rc")!.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")), "the rulebook title");
+  assert.ok(field.includes("Match affecting"));
+  assert.doesNotMatch(field, />(Edit|Remove)</);
+  assert.doesNotMatch(html([]), /From the field/);
 });
