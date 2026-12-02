@@ -485,11 +485,12 @@ export const hasText = (has: Pick<AwardView, "label">[]): string => `Already has
 /** "Has Amaze": what the matrix row says in place of the team's name once it has won. */
 export const holdsText = (has: Pick<AwardView, "label">[]): string => `Has ${has.map((a) => a.label).join(", ")}`;
 
-/** What a team's referee flags say beside a nomination: Good conduct in green, the worst of the rest in amber. Neither: "No referee flags". */
+/** What a team's referee flags say beside a nomination: Good conduct in green, the rest, worst first, in amber. Neither: "No referee flags". */
 export function refereeLine(flags: FlagRow[], kinds: FlagKind[]): { good: string | null; caution: string | null } {
   const counts = kindCounts(flags, kinds);
-  const say = (c?: (typeof counts)[number]) => (c ? `${c.kind.label} ×${c.count}` : null);
-  return { good: say(counts.find((c) => c.kind.id === "good")), caution: say(counts.find((c) => c.kind.id !== "good")) };
+  const say = (c: (typeof counts)[number]) => `${c.kind.label} ×${c.count}`;
+  const good = counts.find((c) => c.kind.id === "good");
+  return { good: good ? say(good) : null, caution: counts.filter((c) => c.kind.id !== "good").map(say).join(", ") || null };
 }
 
 /** "Notebook 55/64", "Interview 11/12" and the total, from the ranked row the Scores tab draws. Nothing before the scores have loaded. */

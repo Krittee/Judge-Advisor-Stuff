@@ -424,16 +424,18 @@ test("judges who differ only by case or spacing are one judge: old rows written 
   assert.equal(buildAwardPanels(awards, apart, new Map(), msTeams, panels).find((l) => l.award.id === "excellence").nominees[0].judges, 3);
 });
 
-test("referee flags: Good conduct and the worst of the rest, or none", () => {
+test("referee flags: Good conduct and every other kind worst first, or none", () => {
   const kinds = [
     { id: "good", label: "Good conduct", short: "Good", color: "emerald", severity: 0, requiresRule: false },
     { id: "warning", label: "Warning", short: "Warning", color: "amber", severity: 1, requiresRule: false },
+    { id: "minor", label: "Minor violation", short: "Minor", color: "amber", severity: 2, requiresRule: true },
     { id: "dq", label: "Disqualified", short: "DQ", color: "black", severity: 4, requiresRule: true },
   ];
   const flag = (kind) => ({ team_id: byteMe.id, kind });
   assert.deepEqual(refereeLine([], kinds), { good: null, caution: null });
   assert.deepEqual(refereeLine([flag("good"), flag("good"), flag("good")], kinds), { good: "Good conduct ×3", caution: null });
-  assert.deepEqual(refereeLine([flag("good"), flag("warning"), flag("warning"), flag("dq")], kinds), { good: "Good conduct ×1", caution: "Disqualified ×1" });
+  assert.deepEqual(refereeLine([flag("good"), flag("warning"), flag("warning"), flag("dq")], kinds), { good: "Good conduct ×1", caution: "Disqualified ×1, Warning ×2" });
+  assert.deepEqual(refereeLine([flag("minor"), flag("dq"), flag("minor")], kinds), { good: null, caution: "Disqualified ×1, Minor violation ×2" }, "every kind, worst first");
   assert.deepEqual(refereeLine([flag("warning")], kinds), { good: null, caution: "Warning ×1" }, "a flag of a kind the config dropped says nothing");
 });
 

@@ -48,7 +48,7 @@ The Awards side panel (the drawer that opens on a nominee) only counted a team's
 
 - Under the line "Also nominated for…", a team with at least one flag now has a "From the field" list: the same flag cards the Referee page shows (the kind, who flagged it and when, the match, "Match affecting", the rule with its rulebook title, and the referee's note).
 - Worst first, then newest. Read-only: no Edit or Remove here (those stay on the Referee page).
-- The one-line count and "No referee flags" are unchanged. It works in both Standard and Blended events.
+- The one-line count above the list now names every kind of warning, worst first (for example "Disqualified ×1, Minor violation ×2"), not just the worst. "No referee flags" is unchanged. It works in both Standard and Blended events.
 - The green "Good conduct from referees" block on Sportsmanship is gone: those flags, with their notes, are in the new list. The small helper that wrote its "who · match" line was removed with it.
 
 ### Testing
