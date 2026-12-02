@@ -72,7 +72,7 @@ const noReleases = { releases: [] } as unknown as ReleasedView;
 
 const rows = withRanks(rankTeams(all, [], rubrics(), [{ id: "developing", label: "Developing", color: "amber", excludesRubrics: [] }]));
 
-function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; from?: string; panelId?: string; view?: View; sel?: BlendedSel | null; wide?: boolean; busy?: boolean; rows?: typeof rows; sort?: SortKey; reasons?: boolean; marks?: ReviewMark[] } = {}) {
+function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; from?: string; panelId?: string; view?: View; sel?: BlendedSel | null; wide?: boolean; busy?: boolean; rows?: typeof rows; sort?: SortKey; reasons?: boolean; marks?: ReviewMark[]; folded?: string[] } = {}) {
   return renderToStaticMarkup(
     <BlendedBoard
       data={over.data ?? data}
@@ -89,6 +89,8 @@ function board(over: { released?: ReleasedView | null; data?: AwardsAdminView; f
       onView={noop}
       sort={over.sort}
       reasons={over.reasons}
+      folded={over.folded}
+      onFold={noop}
       sel={over.sel === undefined ? null : over.sel}
       onSelect={noop}
       wide={over.wide}
@@ -191,7 +193,7 @@ test("a per-division award is one block with two halves, each with its own Send 
   assert.equal(exc.split('class="ja-aw-half"').length - 1, 2);
   for (const key of [ES, MS]) {
     const h = half(m, "Excellence", key);
-    assert.match(h, new RegExp(`<h3 class="ja-aw-hn">${key}`));
+    assert.match(h, new RegExp(`<h3 class="ja-aw-hn"><button[^>]*><span>${key}`));
     assert.match(h, new RegExp(`aria-label="Send Excellence · ${key} to Marketing"[^>]*>Send to Marketing`));
     assert.match(h, /Decided/);
   }
@@ -503,4 +505,30 @@ test("Blended: the side panel ranks over its own key and shows the review mark r
   assert.doesNotMatch(p, /Edit reason|rv-in/);
   const wholeEvent = aside(board({ rows: scored, sel: { awardId: "innovate", teamId: byteMe.id, key: WHOLE_EVENT } }));
   assert.match(wholeEvent, /Rank 2 of all/, "7700B is second of the event");
+});
+
+test("2.2.7: the Blended halves do not borrow the compare backing cell's class, and the compare row keeps its name on one line and its panel rank whole", () => {
+  assert.doesNotMatch(read("src/components/admin/BlendedAwards.tsx"), /ja-aw-ap ja-aw-bk/);
+  assert.match(css, /\.ja-aw-cmp \.ja-aw-nm \{[^}]*flex-direction: row/);
+  assert.doesNotMatch(css.match(/\.ja-aw-rk small \{[^}]*\}/)?.[0] ?? "nowrap", /nowrap/);
+});
+
+test("2.2.7: every division half has a show/hide toggle, open to start, and a folded half keeps its header", () => {
+  const open = half(board(), "Excellence", ES);
+  const id = open.match(/aria-controls="([^"]+)"/)?.[1] ?? "";
+  assert.match(open, /<button type="button" class="ja-aw-fold" aria-expanded="true"[^>]*aria-label="[^"]*hide nominees"/);
+  assert.match(open, new RegExp(`<div id="${id}">`));
+  const shut = half(board({ folded: [`excellence:${ES}`] }), "Excellence", ES);
+  assert.match(shut, /aria-expanded="false"[^>]*aria-label="[^"]*show nominees"/);
+  assert.match(shut, new RegExp(`<div id="${id}" hidden="">`));
+  assert.match(shut, /Decided/);
+  assert.match(shut, /Send to Marketing/);
+});
+
+test("2.2.7: the halves stack unless each gets 460px, and the toggle has no motion", () => {
+  assert.match(css, /\.ja-aw-halves \{ grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 460px\), 1fr\)\); \}/);
+  assert.match(css, /\.ja-aw-half \{ box-shadow: -1px 0 0 var\(--line\); \}/);
+  assert.match(css, /\.ja-aw-cmp \.ja-aw-nm \{[^}]*flex-wrap: wrap/);
+  assert.match(css, /\.ja-aw-fold > span \{[^}]*text-overflow: ellipsis/);
+  assert.doesNotMatch(css.match(/\.ja-aw-fold[^{]*\{[^}]*\}/g)?.join("") ?? "transition", /transition|animation/);
 });

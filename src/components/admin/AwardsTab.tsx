@@ -173,6 +173,7 @@ export function AwardsTab({
   // By award: how each card's nominees are sorted, and whether their reasons show. Kept for the session, as the view is.
   const [sort, setSort] = useState<SortKey>("total");
   const [reasons, setReasons] = useState(false);
+  const [folded, setFolded] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const { ask, dialog } = useConfirm();
@@ -293,6 +294,8 @@ export function AwardsTab({
           onSort={setSort}
           reasons={reasons}
           onReasons={setReasons}
+          folded={folded}
+          onFold={(key) => setFolded((f) => (f.includes(key) ? f.filter((k) => k !== key) : [...f, key]))}
           sel={sel?.key ? (sel as BlendedSel) : null}
           onSelect={setSel}
           wide={wide}

@@ -1168,14 +1168,14 @@ test("a team with no panel has no panel rank, and a panel is named in full for a
 test("the compare styles: a row lays itself out by its own width, red is the pennant alone, and there is no motion", () => {
   const block = css.slice(css.indexOf("/* @ja-block awards */"), css.indexOf("/* @ja-block activity */"));
   assert.match(block, /\.ja-aw-ap li \{ container-type: inline-size; \}/);
-  assert.match(block, /@container \(min-width: 640px\) \{[\s\S]*?\.ja-aw-cmp \{ display: grid;/);
+  assert.match(block, /@container \(min-width: 650px\) \{[\s\S]*?\.ja-aw-cmp \{ display: grid;/);
   assert.match(block, /\.ja-aw-cmp \{[^}]*min-height: 64px/, "two lines are 64px tall on a phone");
   assert.match(block, /@container[\s\S]*?\.ja-aw-bd, \.ja-aw-l1, \.ja-aw-l2 \{ display: contents; \}/);
   // One line only when the columns and a name of at least 112px fit; the name column never collapses. The panel tag goes (the rank cell says it), the division tag stays.
-  assert.match(block, /grid-template-columns: 40px 58px minmax\(112px, 1fr\) 38px 38px 54px 68px 92px 64px;/);
+  assert.match(block, /grid-template-columns: 52px 58px minmax\(112px, 1fr\) 38px 38px 54px 68px 92px 64px;/);
   assert.match(block, /\.ja-aw-bk \.ja-aw-ptag:not\(\.ja-aw-dv\) \{ display: none; \}/);
-  // 40 + 58 + 112 + 38 + 38 + 54 + 68 + 92 + 64 = 564, eight 6px gaps = 48, padding 14 + 12 = 26.
-  assert.ok(564 + 48 + 26 <= 640);
+  // 52 + 58 + 112 + 38 + 38 + 54 + 68 + 92 + 64 = 576, eight 6px gaps = 48, padding 14 + 12 = 26.
+  assert.ok(576 + 48 + 26 <= 650);
   const compare = block.slice(block.indexOf("/* Compare (v2.2.5"), block.indexOf("@media (min-width: 1024px)"));
   assert.doesNotMatch(compare, /--danger|transition|animation/, "no red of its own: the pennant is the 2.2.4 one");
   assert.match(css, /\.rv-pn \{[^}]*color: var\(--danger-quiet\)/);
