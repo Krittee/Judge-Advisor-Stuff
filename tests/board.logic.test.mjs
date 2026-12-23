@@ -11,6 +11,7 @@ import {
   notebookMarker,
   waitParts,
   backLinkFor,
+  tileSections,
 } from "../src/components/board/boardLogic";
 
 /* The Live board's decisions, apart from how it is drawn: the tile order, the
@@ -75,6 +76,34 @@ test("team number breaks every tie, and 9882K comes right after 9882", () => {
 test("a request with no readable time sorts after the dated ones, not first", () => {
   const tiles = [tile("1", "requested"), tile("2", "requested", { requestedAt: "2099-01-01T09:00:00Z" })];
   assert.deepEqual(order(tiles), ["2", "1"]);
+});
+
+test("tileSections: In the queue, Not interviewed, Finished, in the board's order", () => {
+  const tiles = [
+    tile("1", "completed"),
+    tile("2"),
+    tile("3", "scheduled", { slotStart: "2099-01-01T11:00:00Z" }),
+    tile("4", "interviewing"),
+    tile("5", "acknowledged"),
+    tile("6", "requested", { requestedAt: "2099-01-01T09:05:00Z" }),
+    tile("7", "requested", { requestedAt: "2099-01-01T09:00:00Z" }),
+    tile("8", "scheduled", { slotStart: "2099-01-01T10:00:00Z" }),
+  ].sort(boardOrder);
+  assert.deepEqual(tileSections(tiles).map((s) => [s.label, s.tiles.map((t) => t.team.number)]), [
+    ["In the queue", ["7", "6", "5", "4"]],
+    ["Not interviewed", ["8", "3", "2"]],
+    ["Finished", ["1"]],
+  ]);
+});
+
+test("tileSections: an empty group is left out, and a cancelled request is Not interviewed", () => {
+  const [group] = groupByPanel(
+    [{ id: "p1" }],
+    [{ id: "a", number: "1", panel_id: "p1" }],
+    [{ team_id: "a", status: "cancelled", requested_at: "2099-01-01T09:00:00Z" }],
+  );
+  assert.deepEqual(tileSections(group.teams).map((s) => s.label), ["Not interviewed"]);
+  assert.deepEqual(tileSections([]), []);
 });
 
 test("groupByPanel: every team once, the best request wins, Unassigned last, cancelled counts as none", () => {
@@ -289,6 +318,33 @@ test("the tiles never shrink below the mock's sizes on a laptop: the unit only s
   assert.match(bare, /--bd-u: max\(1px, calc\(100vw \/ 1920\)\)/);
 });
 
+test("zoom: the two sizes grow with the window only on a screen that is really larger", () => {
+  const larger = /@media \(min-width: 1921px\) and \(min-resolution: 1dppx\) \{[^@]*?\n\}/.exec(bare)?.[0] ?? "";
+  assert.match(larger, /--bd-u: max\(1px, calc\(100vw \/ 1920\)\)/);
+  assert.match(larger, /--bd-h: max\(0\.7px, calc\(100vw \/ 1920\)\)/);
+  const rest = bare.replace(larger, "");
+  assert.match(rest, /--bd-u: 1px;/);
+  assert.match(rest, /--bd-h: clamp\(0\.7px, calc\(100vw \/ 1920\), 1px\);/);
+  assert.doesNotMatch(rest, /--bd-[uh]: max\([^;]*100vw/);
+});
+
+test("768px and up: the wait on a requesting card is on its own line under the number", () => {
+  const at = bare.indexOf("@media screen and (min-width: 768px)");
+  assert.notEqual(at, -1, "no 768px block");
+  const wide = bare.slice(at, bare.indexOf("@media (max-width: 1199px)"));
+  assert.match(wide, /\.bd-tile--big \{[^}]*flex-direction: column/);
+  assert.match(wide, /\.bd-l \{ display: contents; \}/);
+  assert.match(wide, /\.bd-r \{[^}]*order: 2/);
+});
+
+test("the waiting block keeps its padding: its own rules outrank `.board p`", () => {
+  // `.board p { padding: 0 }` is a class and a type, so a lone class loses to it. --none's rules
+  // need the same two classes, or the base rule would beat its padding, background and size.
+  const own = [...bare.matchAll(/^ *([^{}\n]*\.bd-wait(?:--none)?) \{/gm)].map((m) => m[1]);
+  assert.equal(own.length, 4, "base and below-1200px, each with its --none");
+  for (const selector of own) assert.match(selector, /^\.board \.bd-wait(--none)?$/);
+});
+
 test("phone: the toggle, Hide completed and the way back are at least 44px tall; only Fullscreen goes", () => {
   const phone = bare.slice(bare.indexOf("@media (max-width: 767px)"));
   assert.match(phone, /\.bd-fs \{ display: none; \}/);
@@ -302,9 +358,9 @@ test("phone: the toggle, Hide completed and the way back are at least 44px tall;
 
 test("phone: panels stretch to the full width, and the brand row is out-ranked off the header", () => {
   const phone = bare.slice(bare.indexOf("@media (max-width: 767px)"));
-  assert.match(phone, /\.bd-body, \.bd-panels, \.bd-side \{[^}]*align-items: stretch/);
+  assert.match(phone, /\.bd-panels \{[^}]*align-items: stretch/);
   const stacked = bare.slice(bare.indexOf("@media (max-width: 1199px)"), bare.indexOf("@media (max-width: 767px)"));
-  assert.match(stacked, /\.bd-body \{[^}]*align-items: stretch/);
+  assert.match(stacked, /\.bd-panels \{[^}]*width: 100%/);
   // .lp-brand (the landing's, later in the file) sets display:flex at the same specificity.
   assert.match(stacked, /\.board \.bd-brand \{ display: none; \}/);
 });

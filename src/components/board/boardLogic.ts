@@ -101,6 +101,17 @@ export function groupByPanel(panels: PublicPanel[], teams: Team[], requests: Req
   return groups;
 }
 
+export type Section = { label: string; tiles: TileData[] };
+
+/** A panel's tiles (already in boardOrder) under their three headings; an empty one is left out. */
+export function tileSections(tiles: TileData[]): Section[] {
+  const at = (s: Status | null) =>
+    s === "completed" ? 2 : s === "requested" || s === "acknowledged" || s === "interviewing" ? 0 : 1;
+  return ["In the queue", "Not interviewed", "Finished"]
+    .map((label, i) => ({ label, tiles: tiles.filter((t) => at(t.status) === i) }))
+    .filter((s) => s.tiles.length);
+}
+
 export type Marker = "full" | "half" | "hollow";
 
 /* The shapes in the order the config lists the notebook categories, used for
