@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Judging Board · option C List · Many</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Fira+Sans:wght@400;500&amp;display=swap">
+<style>
+.jq{--canvas:oklch(0.968 0.005 265);--surface:oklch(0.995 0.002 265);--ink:oklch(0.225 0.016 265);--muted:oklch(0.520 0.014 265);--line:oklch(0.885 0.010 265);--accent:oklch(0.510 0.160 258);--accent-hover:oklch(0.455 0.160 258);--on-accent:oklch(0.995 0.002 265);--danger:oklch(0.560 0.200 18);--danger-ink:oklch(0.470 0.180 18);--danger-tint:oklch(0.560 0.200 18 / 0.08);--danger-line:oklch(0.560 0.200 18 / 0.35);--tint:oklch(0.510 0.160 258 / 0.09);--ring:oklch(0.510 0.160 258 / 0.25);--field:oklch(0.995 0.002 265);--field-line:oklch(0.640 0.012 265);--disabled:oklch(0.915 0.008 265);--booked-quiet:oklch(0.430 0.016 265);--jb:oklch(0.510 0.160 258 / 0.07);--jl:oklch(0.510 0.160 258 / 0.35);--waiting:oklch(0.700 0.180 52);--enroute:oklch(0.745 0.120 232);--active:oklch(0.680 0.170 300);--done:oklch(0.735 0.135 158);--shadow:0 1px 2px oklch(0.225 0.016 265 / 0.05),0 18px 40px -24px oklch(0.225 0.016 265 / 0.25);--booked-ink:oklch(0.975 0.004 265);--waiting-ink:oklch(0.200 0.050 52);--enroute-ink:oklch(0.200 0.040 232);--active-ink:oklch(0.170 0.050 300);--done-ink:oklch(0.200 0.050 158);position:relative;box-sizing:border-box;width:1920px;height:1080px;overflow:hidden;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);font-family:'Fira Sans',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.jq[data-theme="dark"]{--canvas:oklch(0.165 0.012 265);--surface:oklch(0.205 0.014 265);--ink:oklch(0.955 0.005 265);--muted:oklch(0.670 0.013 265);--line:oklch(0.320 0.016 265);--accent:oklch(0.680 0.140 258);--accent-hover:oklch(0.730 0.125 258);--on-accent:oklch(0.165 0.012 265);--danger:oklch(0.555 0.200 18);--danger-ink:oklch(0.800 0.110 18);--danger-tint:oklch(0.555 0.200 18 / 0.16);--danger-line:oklch(0.555 0.200 18 / 0.55);--tint:oklch(0.680 0.140 258 / 0.14);--ring:oklch(0.680 0.140 258 / 0.35);--field:oklch(0.180 0.013 265);--field-line:oklch(0.520 0.014 265);--disabled:oklch(0.280 0.014 265);--booked-quiet:oklch(0.780 0.014 265);--jb:oklch(0.680 0.140 258 / 0.12);--jl:oklch(0.680 0.140 258 / 0.45);--waiting:oklch(0.735 0.185 58);--enroute:oklch(0.720 0.140 232);--active:oklch(0.680 0.170 300);--done:oklch(0.745 0.140 158);--shadow:none;--booked-ink:oklch(0.200 0.014 265);--waiting-ink:oklch(0.200 0.050 52);--enroute-ink:oklch(0.200 0.040 232);--active-ink:oklch(0.170 0.050 300);--done-ink:oklch(0.200 0.050 158)}
+.jq{--waiting-quiet:oklch(0.440 0.130 52);--enroute-quiet:oklch(0.430 0.120 232);--active-quiet:oklch(0.430 0.150 300);--done-quiet:oklch(0.430 0.105 158);--ink-2:oklch(0.400 0.015 265);--cat-1:oklch(0.540 0.130 205);--cat-2:oklch(0.520 0.155 315);--cat-3:oklch(0.520 0.120 150);--cat-4:oklch(0.510 0.150 265)}
+.jq[data-theme="dark"]{--waiting-quiet:oklch(0.800 0.110 58);--enroute-quiet:oklch(0.790 0.090 232);--active-quiet:oklch(0.775 0.105 300);--done-quiet:oklch(0.775 0.100 158);--ink-2:oklch(0.800 0.010 265);--cat-1:oklch(0.720 0.130 205);--cat-2:oklch(0.700 0.150 315);--cat-3:oklch(0.720 0.120 150);--cat-4:oklch(0.690 0.140 265)}
+body{margin:0}
+button,input{font:inherit;color:inherit}
+.jq *,.jq *::before,.jq *::after{box-sizing:border-box}
+:where(.jq) :is(h1,h2,h3,p,ul,ol){margin:0;padding:0}
+:where(.jq) :is(ul,ol){list-style:none}
+.jq :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.mark{flex:none;width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.brand-n{font-family:Archivo,sans-serif;font-weight:700;font-size:16px;letter-spacing:-0.01em}
+.brand-s{font-size:14px;color:var(--muted)}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{background:var(--tint);color:var(--ink)}
+.nb{flex:none;display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid currentColor;vertical-align:middle}
+.nb--f{background:currentColor}
+.nb--d{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.nb--u{background:transparent}
+.tl{border:1px solid transparent}
+.c-req,.s-req{--c:var(--waiting);--ci:var(--waiting-ink)}
+.c-en,.s-en{--c:var(--enroute);--ci:var(--enroute-ink)}
+.c-int,.s-int{--c:var(--active);--ci:var(--active-ink)}
+.c-bk,.s-bk{--c:var(--booked-quiet);--ci:var(--booked-ink)}
+.s-req,.s-en,.s-int,.s-bk{background:var(--c);color:var(--ci);border-color:transparent}
+.s-done{background:color-mix(in srgb,var(--done) 22%,var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--done) 55%,transparent)}
+.s-none{background:var(--canvas);color:var(--ink);border-color:var(--line)}
+.s-done .sub{color:var(--ink-2)}
+.s-none .sub{color:var(--muted)}
+.dv-e{--dv:var(--cat-1)}
+.dv-m{--dv:var(--cat-2)}
+.dvs{display:inline-block;flex:none;width:14px;height:14px;border-radius:4px;border:3px solid var(--dv)}
+.sw{display:inline-block;flex:none;width:16px;height:16px;border-radius:5px;border-width:1px;border-style:solid}
+.sw.s-none{border-color:var(--field-line)}
+.chrome{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:15px;line-height:1.3;color:var(--muted)}
+.crow{display:flex;align-items:center;gap:16px}
+.chrome .icon-btn{width:34px;height:34px;border-radius:10px}
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.seg button{height:28px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:500;font-size:15px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.chk{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.live{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ld{width:10px;height:10px;border-radius:50%;background:var(--done)}
+.lnk{color:var(--muted);text-decoration:underline;white-space:nowrap}
+.fsb{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:15px;cursor:pointer;white-space:nowrap}
+.fsb:hover{color:var(--ink)}
+
+
+.jq{padding:16px 24px;gap:12px;font-variant-numeric:tabular-nums}
+.hd{flex:none;height:88px;display:flex;align-items:stretch;gap:32px}
+.hd-l{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.hd-b{display:flex;align-items:center;gap:16px;font-size:14px}
+.mark{width:22px;height:22px;border-radius:7px}
+.brand-n{font-size:15px}
+.hd-t{font-family:Archivo,sans-serif;font-weight:700;font-size:34px;line-height:1.1;letter-spacing:-0.02em;white-space:nowrap}
+.wait{display:flex;align-items:center;gap:18px;padding:0 32px 0 28px;border-radius:16px;background:var(--waiting);color:var(--waiting-ink)}
+.wait b{font-family:Archivo,sans-serif;font-weight:700;font-size:72px;line-height:1;letter-spacing:-0.03em}
+.wait span{font-family:Archivo,sans-serif;font-weight:700;font-size:22px;line-height:1.15;text-transform:uppercase;letter-spacing:0.02em;max-width:170px}
+.tal{display:flex;align-items:center;gap:32px}
+.tal li{display:flex;flex-direction:column;white-space:nowrap}
+.tal b{font-family:Archivo,sans-serif;font-weight:700;font-size:40px;line-height:1.05}
+.tal span{font-size:18px;line-height:1.3;color:var(--muted)}
+.tal .t-int b{color:var(--active-quiet)}
+.tal .t-done b{color:var(--done-quiet)}
+.hd .chrome{margin-left:auto;justify-content:center}
+
+.key{flex:none;height:34px;display:flex;align-items:center;gap:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:14px;line-height:20px;white-space:nowrap}
+.key h2{font:500 14px/20px 'Fira Sans',system-ui,sans-serif;color:var(--muted)}
+.key ul{display:flex;align-items:center;gap:16px}
+.key ul+ul{padding-left:16px;border-left:1px solid var(--line)}
+.key li{display:flex;align-items:center;gap:6px}
+.key .sw{width:14px;height:14px}
+.key .nb{width:12px;height:12px}
+.dvs{border:3px solid var(--dv,var(--muted))}
+
+.bd{flex:1;min-height:0;display:grid;gap:10px}
+.pn{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0 8px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.head{padding:8px 0 6px;min-width:0}
+.ph-r{display:flex;align-items:baseline;justify-content:space-between;gap:6px;height:28px}
+.ph-r h2{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:Archivo,sans-serif;font-weight:700;font-size:22px;line-height:28px;letter-spacing:-0.01em}
+.ph-c{flex:none;margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.ph-d{display:flex;align-items:center;gap:6px;height:18px;font-size:13px;line-height:18px;color:var(--ink-2);white-space:nowrap}
+.ph-d .dvs{width:12px;height:12px}
+.ph-own{height:16px;display:flex;font-size:12px;line-height:16px}
+.ph-own .ph-c{margin-left:0;font-size:12px}
+.ph-j{font-size:14px;line-height:19px;height:38px;color:var(--muted)}
+.ph-j li{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gl{display:flex;align-items:center;gap:6px;height:18px;min-width:0;font-size:12px;line-height:18px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap}
+.gl span{font-weight:500}
+.gl b{font-weight:500;color:var(--ink)}
+.gl i{flex:1;height:1px;background:var(--line)}
+.grp{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.stk{display:flex;flex-direction:column;gap:6px;min-width:0}
+.none{font-size:13px;line-height:20px;color:var(--muted)}
+
+.cd{flex:none;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 8px;border:1px solid transparent;border-radius:10px;overflow:hidden}
+.s-done{border-color:color-mix(in srgb,var(--done) 55%,transparent)}
+.s-none{border-color:var(--line)}
+.nbx,.wbx{container-type:inline-size;min-width:0;width:100%}
+.n,.w{display:block;width:max-content;font-family:Archivo,sans-serif;font-weight:700;white-space:nowrap;letter-spacing:-0.02em}
+.n{font-size:min(var(--fn), calc(100cqw / (var(--len) * 0.62)));line-height:1.08}
+.w{font-size:min(var(--fw), calc(100cqw / var(--w)));line-height:1.08;letter-spacing:-0.01em}
+.w small{font-size:.55em;letter-spacing:0}
+.nm{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:18px}
+.nm span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nm .nb,.row .nb{width:11px;height:11px}
+.sl{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:14px;line-height:20px;white-space:nowrap}
+.st{font-size:14px;font-weight:500;white-space:nowrap}
+.tm{flex:none;font-family:Archivo,sans-serif;font-weight:700;font-size:16px;white-space:nowrap}
+.s-done .nm{color:var(--ink-2)}
+.s-none .nm,.s-none .st{color:var(--muted)}
+.cd.req{border:2px solid var(--waiting-quiet)}
+.roomy .req{height:118px;--fn:38px;--fw:34px}
+.roomy .mid{height:82px;--fn:30px}
+.roomy .plain{height:56px;--fn:26px}
+.snug .req{height:86px;--fn:34px;--fw:32px}
+.snug .mid{height:58px;--fn:28px}
+.tight .req{height:64px;--fn:26px;--fw:24px}
+.cd.one{flex-direction:row;align-items:center;justify-content:space-between;gap:6px;height:36px;--fn:26px}
+.one .nbx{flex:1;width:auto}
+.cd.chip{height:30px;--fn:17px;align-items:stretch}
+
+.lanes{column-gap:10px;row-gap:0;grid-auto-flow:row}
+.back{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.cell{position:relative;min-width:0;margin:0;padding:0 9px}
+.cell.head{padding:9px 9px 6px}
+.lanes .gl{position:relative;padding:0 9px;margin:8px 0 4px;font-size:13px}
+.cell.stk{justify-content:flex-start}
+.cell.chips{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:6px;align-content:start}
+.cell.none{padding:0 9px}
+
+.optC .stk,.optC .grp{gap:4px}
+.optC.roomy .req{height:132px;--fn:40px;--fw:44px}
+.optC.snug .req{height:108px;--fn:34px;--fw:36px}
+.optC.tight .req{height:76px;--fn:28px;--fw:30px}
+.optC .w small{font-size:.455em}
+.cd.row{flex-direction:row;align-items:center;gap:6px;--fn:22px}
+.row .nbx{flex:1;width:auto}
+.optC.roomy .row{height:38px}
+.optC.snug .row{height:32px}
+.optC.tight .row{height:28px;--fn:20px}
+
+.narrow .ph-j{font-size:13px}
+.narrow .cd{padding:0 6px}
+.narrow .st,.narrow .sl{font-size:13px}
+.narrow .tm{font-size:14px}
+.narrow .cd.row{gap:4px}
+.narrow .cd.one{gap:4px}
+.narrow .nm{font-size:12px;gap:4px}
+
+.lap .hd{height:64px;gap:20px}
+.lap .hd-l{gap:2px}
+.lap .hd-b{font-size:13px;line-height:20px}
+.lap .hd-t{font-size:26px}
+.lap .wait{gap:12px;padding:0 20px 0 18px;border-radius:12px}
+.lap .wait b{font-size:50px}
+.lap .wait span{font-size:16px;max-width:130px}
+.lap .tal{gap:20px}
+.lap .tal b{font-size:28px}
+.lap .tal span{font-size:14px}
+.lap .chrome{font-size:14px;gap:4px}
+.lap .chrome .icon-btn{width:30px;height:28px}
+.lap .seg{padding:2px}
+.lap .seg button{height:24px;font-size:14px}
+.lap .fsb{height:28px;font-size:14px}
+.lap .key{gap:8px;padding:0 8px;font-size:12px}
+.lap .key h2{font-size:12px}
+.lap .key ul{gap:8px}
+.lap .key li{gap:4px}
+.lap .key .sw{width:11px;height:11px;border-radius:4px}
+.lap .key .nb,.lap .key .dvs{width:11px;height:11px}
+.lap .key ul+ul{padding-left:8px}
+.lap .gl{letter-spacing:0.02em}
+.lap .lanes .gl{margin:4px 0 2px}
+.lap .ph-r{height:22px}
+.lap .ph-r h2{font-size:18px;line-height:22px}
+.lap .ph-d{font-size:12px}
+.lap .ph-j{font-size:12px;line-height:16px;height:32px}
+</style>
+</helmet>
+<div class="jq optC roomy narrow" data-theme="dark">
+<header class="hd">
+<div class="hd-l"><div class="hd-b"><a class="lnk" href="#">← Judge Advisor</a><div class="brand"><span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h10M5 17h6"></path></svg></span><span class="brand-n">Judge Queue</span></div></div><h1 class="hd-t">Judging Board</h1></div>
+<p class="wait"><b>14</b><span>waiting for a judge</span></p>
+<ul class="tal"><li class="t-int"><b>9</b><span>in interview</span></li><li class="t-done"><b>35</b><span>complete</span></li></ul>
+<div class="chrome"><div class="crow"><div class="seg" role="group" aria-label="Board view"><button type="button" aria-pressed="true">By panel</button><button type="button" aria-pressed="false">Pit floor</button></div><button type="button" class="icon-btn" aria-label="Switch to light theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></button></div><div class="crow"><span class="chk"><input id="hc-os-c-many" type="checkbox"><label for="hc-os-c-many">Hide completed</label></span><span class="live"><span class="ld" aria-hidden="true"></span>Live</span><button type="button" class="fsb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>Fullscreen</button></div></div>
+</header>
+<section class="key" aria-label="What the colours mean"><h2>What the colours mean</h2><ul><li><span class="sw s-req" aria-hidden="true"></span>Requesting a judge</li><li><span class="sw s-en" aria-hidden="true"></span>Judges on the way</li><li><span class="sw s-int" aria-hidden="true"></span>Interviewing</li><li><span class="sw s-bk" aria-hidden="true"></span>Booked slot</li><li><span class="sw s-done" aria-hidden="true"></span>Complete</li><li><span class="sw s-none" aria-hidden="true"></span>Not yet in the queue</li></ul><ul><li><span class="nb nb--f" aria-hidden="true"></span>Fully Developed</li><li><span class="nb nb--d" aria-hidden="true"></span>Developing</li><li><span class="nb nb--u" aria-hidden="true"></span>Ungraded</li></ul><ul><li class="dv-e"><i class="dvs" aria-hidden="true"></i>Elementary School</li><li class="dv-m"><i class="dvs" aria-hidden="true"></i>IQ Middle School</li></ul></section>
+<main class="bd" style="grid-template-columns:repeat(12,minmax(0,1fr))">
+<section class="pn" aria-labelledby="pn0"><header class="head"><div class="ph-r"><h2 id="pn0" title="A.Alpha">A.Alpha</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Ada Arden</li><li>Ben Frost</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>4</b><i></i></div><ul class="stk"><li class="cd req s-req" title="10717E · Maple Herons · Requesting"><div class="nbx" style="--len:6"><span class="n">10717E</span></div><div class="wbx" style="--w:2.34"><span class="w">14<small> min</small></span></div><div class="nm"><span class="nb nb--d" role="img" aria-label="Developing"></span><span>Maple Herons</span></div></li><li class="cd req s-req" title="59419D · Orbit Foxes · Requesting"><div class="nbx" style="--len:6"><span class="n">59419D</span></div><div class="wbx" style="--w:1.72"><span class="w">4<small> min</small></span></div><div class="nm"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><span>Orbit Foxes</span></div></li><li class="cd row s-en" title="75995C · Maple Foxes · On the way"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">75995C</span></div><b class="tm">6m</b></li><li class="cd row s-int" title="97063Z · Ember Foxes · Interviewing"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">97063Z</span></div><b class="tm">3m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>2</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="41771F · Turbo Pistons · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">41771F</span></div><b class="tm">4:45</b></li><li class="cd row s-bk" title="92877E · Cedar Magnets · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">92877E</span></div><b class="tm">4:55</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>4</b><i></i></div><ul class="stk"><li class="cd row s-done" title="16149E · Cedar Gears · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">16149E</span></div></li><li class="cd row s-done" title="51113K · Cedar Foxes · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">51113K</span></div></li><li class="cd row s-done" title="63033B · Solar Foxes · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">63033B</span></div></li><li class="cd row s-done" title="97600A · Rapid Otters · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">97600A</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn1"><header class="head"><div class="ph-r"><h2 id="pn1" title="B.Bravo">B.Bravo</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Cleo Bell</li><li>Dev Glade</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>2</b><i></i></div><ul class="stk"><li class="cd row s-en" title="79811B · Delta Comets · On the way"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">79811B</span></div><b class="tm">1m</b></li><li class="cd row s-int" title="87524R · Delta Gears · Interviewing"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">87524R</span></div><b class="tm">13m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>5</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="81184D · Ember Badgers · Booked"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">81184D</span></div><b class="tm">4:45</b></li><li class="cd row s-none" title="3505X · Delta Pistons · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:5"><span class="n">3505X</span></div></li><li class="cd row s-none" title="42336Z · Silver Foxes · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">42336Z</span></div></li><li class="cd row s-none" title="62781E · Solar Otters · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">62781E</span></div></li><li class="cd row s-none" title="80633A · Orbit Comets · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">80633A</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-done" title="43855K · Lunar Otters · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">43855K</span></div></li><li class="cd row s-done" title="46972A · Iron Comets · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">46972A</span></div></li><li class="cd row s-done" title="51386D · Maple Pistons · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">51386D</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn2"><header class="head"><div class="ph-r"><h2 id="pn2" title="C.Charlie">C.Charlie</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Eli Cross</li><li>Fay Hart</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>1</b><i></i></div><ul class="stk"><li class="cd req s-req" title="59521B · Copper Magnets · Requesting"><div class="nbx" style="--len:6"><span class="n">59521B</span></div><div class="wbx" style="--w:2.34"><span class="w">41<small> min</small></span></div><div class="nm"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><span>Copper Magnets</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>7</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="27128R · Turbo Circuits · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">27128R</span></div><b class="tm">4:55</b></li><li class="cd row s-bk" title="5741C · Cobalt Comets · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:5"><span class="n">5741C</span></div><b class="tm">5:10</b></li><li class="cd row s-none" title="4723D · Copper Sprockets · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:5"><span class="n">4723D</span></div></li><li class="cd row s-none" title="11849A · Delta Sprockets · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">11849A</span></div></li><li class="cd row s-none" title="12513E · Solar Badgers · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">12513E</span></div></li><li class="cd row s-none" title="43790X · Ember Otters · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">43790X</span></div></li><li class="cd row s-none" title="90991C · Orbit Sprockets · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">90991C</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>2</b><i></i></div><ul class="stk"><li class="cd row s-done" title="21865K · Ember Circuits · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">21865K</span></div></li><li class="cd row s-done" title="60048R · Delta Foxes · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">60048R</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn3"><header class="head"><div class="ph-r"><h2 id="pn3" title="D.Delta">D.Delta</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Gus Dale</li><li>Hana Isley</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>3</b><i></i></div><ul class="stk"><li class="cd req s-req" title="11223344 · Long Haul Robotics · Requesting"><div class="nbx" style="--len:8"><span class="n">11223344</span></div><div class="wbx" style="--w:4.24"><span class="w">531<small>h</small> 41<small>m</small></span></div><div class="nm"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><span>Long Haul Robotics</span></div></li><li class="cd req s-req" title="74396E · Silver Sprockets · Requesting"><div class="nbx" style="--len:6"><span class="n">74396E</span></div><div class="wbx" style="--w:2.34"><span class="w">20<small> min</small></span></div><div class="nm"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><span>Silver Sprockets</span></div></li><li class="cd row s-int" title="69711E · Copper Yaks · Interviewing"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">69711E</span></div><b class="tm">8m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>5</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="66952A · Ember Comets · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">66952A</span></div><b class="tm">2:35</b></li><li class="cd row s-bk" title="72302T · Quiet Gears · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">72302T</span></div><b class="tm">3:15</b></li><li class="cd row s-none" title="30787A · Iron Foxes · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">30787A</span></div></li><li class="cd row s-none" title="66381B · Maple Badgers · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">66381B</span></div></li><li class="cd row s-none" title="81988A · Maple Magnets · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">81988A</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>2</b><i></i></div><ul class="stk"><li class="cd row s-done" title="45522K · Copper Herons · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">45522K</span></div></li><li class="cd row s-done" title="61153K · Turbo Yaks · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">61153K</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn4"><header class="head"><div class="ph-r"><h2 id="pn4" title="E.Echo">E.Echo</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Ivo Ember</li><li>Jun Keel</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>3</b><i></i></div><ul class="stk"><li class="cd req s-req" title="72164T · Rapid Falcons · Requesting"><div class="nbx" style="--len:6"><span class="n">72164T</span></div><div class="wbx" style="--w:2.34"><span class="w">38<small> min</small></span></div><div class="nm"><span class="nb nb--d" role="img" aria-label="Developing"></span><span>Rapid Falcons</span></div></li><li class="cd req s-req" title="70382T · Turbo Herons · Requesting"><div class="nbx" style="--len:6"><span class="n">70382T</span></div><div class="wbx" style="--w:2.34"><span class="w">11<small> min</small></span></div><div class="nm"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><span>Turbo Herons</span></div></li><li class="cd row s-int" title="80053F · Orbit Otters · Interviewing"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">80053F</span></div><b class="tm">8m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>4</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="72208Z · Iron Sprockets · Booked"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">72208Z</span></div><b class="tm">2:30</b></li><li class="cd row s-bk" title="18372Z · Rapid Foxes · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">18372Z</span></div><b class="tm">2:55</b></li><li class="cd row s-none" title="27727C · Maple Yaks · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">27727C</span></div></li><li class="cd row s-none" title="61564B · Quiet Foxes · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">61564B</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-done" title="66901X · Copper Gears · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">66901X</span></div></li><li class="cd row s-done" title="73308T · Silver Yaks · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">73308T</span></div></li><li class="cd row s-done" title="75697X · Cedar Herons · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">75697X</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn5"><header class="head"><div class="ph-r"><h2 id="pn5" title="F.Foxtrot">F.Foxtrot</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Kai Frost</li><li>Lux Lowe</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>1</b><i></i></div><ul class="stk"><li class="cd req s-req" title="2736X · Cobalt Circuits · Requesting"><div class="nbx" style="--len:5"><span class="n">2736X</span></div><div class="wbx" style="--w:2.34"><span class="w">45<small> min</small></span></div><div class="nm"><span class="nb nb--d" role="img" aria-label="Developing"></span><span>Cobalt Circuits</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>6</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="48129Z · Turbo Otters · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">48129Z</span></div><b class="tm">3:15</b></li><li class="cd row s-bk" title="3020F · Quiet Comets · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:5"><span class="n">3020F</span></div><b class="tm">5:05</b></li><li class="cd row s-none" title="7497D · Iron Gears · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:5"><span class="n">7497D</span></div></li><li class="cd row s-none" title="28947Z · Silver Comets · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">28947Z</span></div></li><li class="cd row s-none" title="75655C · Turbo Foxes · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">75655C</span></div></li><li class="cd row s-none" title="97835D · Lunar Sprockets · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">97835D</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-done" title="34851E · Iron Circuits · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">34851E</span></div></li><li class="cd row s-done" title="45789E · Ember Sprockets · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">45789E</span></div></li><li class="cd row s-done" title="92068F · Rapid Magnets · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">92068F</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn6"><header class="head"><div class="ph-r"><h2 id="pn6" title="G.Golf">G.Golf</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Mira Glade</li><li>Nico Marsh</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>2</b><i></i></div><ul class="stk"><li class="cd req s-req" title="37135F · Cobalt Pistons · Requesting"><div class="nbx" style="--len:6"><span class="n">37135F</span></div><div class="wbx" style="--w:2.34"><span class="w">36<small> min</small></span></div><div class="nm"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><span>Cobalt Pistons</span></div></li><li class="cd req s-req" title="14059X · Turbo Comets · Requesting"><div class="nbx" style="--len:6"><span class="n">14059X</span></div><div class="wbx" style="--w:2.34"><span class="w">29<small> min</small></span></div><div class="nm"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><span>Turbo Comets</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>5</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="51581R · Iron Falcons · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">51581R</span></div><b class="tm">2:40</b></li><li class="cd row s-none" title="27693A · Copper Otters · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">27693A</span></div></li><li class="cd row s-none" title="33136T · Amber Sprockets · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">33136T</span></div></li><li class="cd row s-none" title="63601E · Maple Otters · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">63601E</span></div></li><li class="cd row s-none" title="99089K · Copper Falcons · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">99089K</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-done" title="33115T · Cedar Falcons · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">33115T</span></div></li><li class="cd row s-done" title="56142E · Cobalt Falcons · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">56142E</span></div></li><li class="cd row s-done" title="64339X · Orbit Gears · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">64339X</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn7"><header class="head"><div class="ph-r"><h2 id="pn7" title="H.Hotel">H.Hotel</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Oren Hart</li><li>Pia Arden</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>3</b><i></i></div><ul class="stk"><li class="cd req s-req" title="35357X · Ember Herons · Requesting"><div class="nbx" style="--len:6"><span class="n">35357X</span></div><div class="wbx" style="--w:2.34"><span class="w">38<small> min</small></span></div><div class="nm"><span class="nb nb--d" role="img" aria-label="Developing"></span><span>Ember Herons</span></div></li><li class="cd row s-en" title="97244C · Lunar Falcons · On the way"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">97244C</span></div><b class="tm">8m</b></li><li class="cd row s-int" title="82916F · Turbo Magnets · Interviewing"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">82916F</span></div><b class="tm">8m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="33631S · Maple Circuits · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">33631S</span></div><b class="tm">2:40</b></li><li class="cd row s-none" title="34826K · Ember Pistons · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">34826K</span></div></li><li class="cd row s-none" title="98793C · Rapid Comets · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">98793C</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>4</b><i></i></div><ul class="stk"><li class="cd row s-done" title="10501B · Quiet Otters · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">10501B</span></div></li><li class="cd row s-done" title="18480B · Amber Pistons · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">18480B</span></div></li><li class="cd row s-done" title="35015K · Copper Pistons · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">35015K</span></div></li><li class="cd row s-done" title="64440R · Delta Falcons · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">64440R</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn8"><header class="head"><div class="ph-r"><h2 id="pn8" title="I.India">I.India</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Quin Isley</li><li>Rhea Bell</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>1</b><i></i></div><ul class="stk"><li class="cd row s-int" title="90827R · Delta Circuits · Interviewing"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">90827R</span></div><b class="tm">4m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>6</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="29672F · Orbit Pistons · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">29672F</span></div><b class="tm">3:00</b></li><li class="cd row s-bk" title="80130B · Iron Otters · Booked"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">80130B</span></div><b class="tm">4:05</b></li><li class="cd row s-none" title="3913D · Solar Herons · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:5"><span class="n">3913D</span></div></li><li class="cd row s-none" title="3928X · Copper Foxes · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:5"><span class="n">3928X</span></div></li><li class="cd row s-none" title="44846B · Solar Sprockets · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">44846B</span></div></li><li class="cd row s-none" title="52150S · Lunar Magnets · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">52150S</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-done" title="4161F · Amber Falcons · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:5"><span class="n">4161F</span></div></li><li class="cd row s-done" title="42630D · Cobalt Sprockets · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">42630D</span></div></li><li class="cd row s-done" title="58800T · Lunar Gears · Complete"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">58800T</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn9"><header class="head"><div class="ph-r"><h2 id="pn9" title="J.Juliett">J.Juliett</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Sol Keel</li><li>Tess Cross</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>2</b><i></i></div><ul class="stk"><li class="cd req s-req" title="33171Z · Solar Pistons · Requesting"><div class="nbx" style="--len:6"><span class="n">33171Z</span></div><div class="wbx" style="--w:2.34"><span class="w">15<small> min</small></span></div><div class="nm"><span class="nb nb--d" role="img" aria-label="Developing"></span><span>Solar Pistons</span></div></li><li class="cd row s-int" title="46932F · Turbo Gears · Interviewing"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">46932F</span></div><b class="tm">17m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>5</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="10498Z · Rapid Badgers · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">10498Z</span></div><b class="tm">4:15</b></li><li class="cd row s-bk" title="12698R · Cobalt Gears · Booked"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">12698R</span></div><b class="tm">4:20</b></li><li class="cd row s-none" title="25188F · Silver Otters · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">25188F</span></div></li><li class="cd row s-none" title="25246E · Cobalt Badgers · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">25246E</span></div></li><li class="cd row s-none" title="99714R · Granite Yaks · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">99714R</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-done" title="43058D · Turbo Falcons · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">43058D</span></div></li><li class="cd row s-done" title="56261K · Delta Badgers · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">56261K</span></div></li><li class="cd row s-done" title="62793E · Lunar Herons · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">62793E</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn10"><header class="head"><div class="ph-r"><h2 id="pn10" title="K.Kilo">K.Kilo</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Uma Lowe</li><li>Vic Dale</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>3</b><i></i></div><ul class="stk"><li class="cd req s-req" title="64257D · Orbit Falcons · Requesting"><div class="nbx" style="--len:6"><span class="n">64257D</span></div><div class="wbx" style="--w:2.34"><span class="w">26<small> min</small></span></div><div class="nm"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><span>Orbit Falcons</span></div></li><li class="cd req s-req" title="68609E · Turbo Badgers · Requesting"><div class="nbx" style="--len:6"><span class="n">68609E</span></div><div class="wbx" style="--w:1.72"><span class="w">4<small> min</small></span></div><div class="nm"><span class="nb nb--d" role="img" aria-label="Developing"></span><span>Turbo Badgers</span></div></li><li class="cd row s-int" title="33316Z · Quiet Falcons · Interviewing"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">33316Z</span></div><b class="tm">15m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>5</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="35003S · Silver Magnets · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">35003S</span></div><b class="tm">2:40</b></li><li class="cd row s-bk" title="24370A · Cedar Sprockets · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">24370A</span></div><b class="tm">2:50</b></li><li class="cd row s-none" title="21650E · Orbit Herons · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">21650E</span></div></li><li class="cd row s-none" title="62240X · Amber Gears · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">62240X</span></div></li><li class="cd row s-none" title="90421B · Rapid Yaks · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">90421B</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>2</b><i></i></div><ul class="stk"><li class="cd row s-done" title="77891S · Granite Magnets · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">77891S</span></div></li><li class="cd row s-done" title="81591Z · Orbit Magnets · Complete"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">81591Z</span></div></li></ul></div>
+</section>
+<section class="pn" aria-labelledby="pn11"><header class="head"><div class="ph-r"><h2 id="pn11" title="L.Lima">L.Lima</h2></div><div class="ph-d"><i class="dvs" aria-hidden="true"></i><span>Whole event</span></div><div class="ph-own"><span class="ph-c">10 teams</span></div><ul class="ph-j"><li>Wim Marsh</li><li>Yara Ember</li></ul></header>
+<div class="grp"><div class="gl"><span>In the queue</span><b>2</b><i></i></div><ul class="stk"><li class="cd row s-en" title="98863B · Ember Gears · On the way"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">98863B</span></div><b class="tm">8m</b></li><li class="cd row s-int" title="39465T · Granite Falcons · Interviewing"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">39465T</span></div><b class="tm">2m</b></li></ul></div>
+<div class="grp"><div class="gl"><span>Not interviewed</span><b>5</b><i></i></div><ul class="stk"><li class="cd row s-bk" title="39062X · Rapid Gears · Booked"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">39062X</span></div><b class="tm">4:10</b></li><li class="cd row s-bk" title="88384B · Silver Falcons · Booked"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:6"><span class="n">88384B</span></div><b class="tm">4:25</b></li><li class="cd row s-none" title="3021Z · Solar Falcons · Not yet"><span class="nb nb--d" role="img" aria-label="Developing"></span><div class="nbx" style="--len:5"><span class="n">3021Z</span></div></li><li class="cd row s-none" title="17267K · Cedar Pistons · Not yet"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">17267K</span></div></li><li class="cd row s-none" title="85836D · Cobalt Yaks · Not yet"><span class="nb nb--u" role="img" aria-label="Ungraded"></span><div class="nbx" style="--len:6"><span class="n">85836D</span></div></li></ul></div>
+<div class="grp"><div class="gl"><span>Finished</span><b>3</b><i></i></div><ul class="stk"><li class="cd row s-done" title="14351C · Maple Gears · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">14351C</span></div></li><li class="cd row s-done" title="41594E · Maple Comets · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">41594E</span></div></li><li class="cd row s-done" title="53727A · Ember Falcons · Complete"><span class="nb nb--f" role="img" aria-label="Fully Developed"></span><div class="nbx" style="--len:6"><span class="n">53727A</span></div></li></ul></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
