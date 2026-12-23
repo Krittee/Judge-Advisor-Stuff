@@ -4,7 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `764685c` | Not yet (375 preview only) | Not released |
+| 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Not released |
 | 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | iPhone Simulator only | Live in 2.2.6 (PR #25, 2026-12-01) |
@@ -69,7 +69,7 @@ Reproduced first on a made-up 9-panel event: 1748px tall at 1920 × 1080, and th
 
 ### Commit / status
 
-`764685c`. Local, not released. Design and plan: `design/board-one-screen/PROMPT.md`.
+`f7af94e`. Local, not released. Design and plan: `design/board-one-screen/PROMPT.md`.
 
 ---
 

@@ -5,10 +5,11 @@ the teams that need a judge at the top of each panel. Picked by the user on
 2026-12-23 from three mocks. **UI only:** no store, schema or API change. If
 one turns out to be needed, stop and ask.
 
-Mocks (made-up teams): `reference-dark`, `reference-light`, `reference-hidden`
+Mocks: `reference-dark`, `reference-light`, `reference-hidden`
 (finished hidden), `reference-many` (12 panels, 120 teams), `reference-laptop`
 (1366 × 650 window). Live copy: the design canvas, row "v2.3 · Judging Board on
 one screen · C · List (chosen)".
+Only `reference-many` is in the repo; the others are kept locally because they show real team numbers.
 
 ## What changes on `/board`, By panel
 
