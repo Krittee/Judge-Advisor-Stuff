@@ -229,3 +229,41 @@ test("a division with no teams on the plan is not in the pit floor key; one with
   assert.ok(!footer.includes("Elementary School"), "a division with nobody on the plan is listed");
   assert.doesNotMatch(footer, /\b0 pits\b/);
 });
+
+test("a very long wait reserves as much room as it takes up beside an 8-character number", () => {
+  const rcOf = (mins: number) => {
+    const markup = board(appState([team("11223344")], [req("11223344", { requested_at: ago(mins) })]));
+    const rc = Number(/--bd-rc:(\d+)/.exec(markup)?.[1]);
+    const [, value, unit = ""] = /<div class="bd-r"><b[^>]*>(.*?)<\/b>(?: <span>(.*?)<\/span>)?<\/div>/.exec(markup)!;
+    return { rc, value: value.replace("&lt;", "<"), unit };
+  };
+  // Phone: the value is 40px (28px for hours), the unit 18px after a 4px gap; the reserve counts in 40px characters.
+  for (const mins of [31901, 23, 0]) {
+    const { rc, value, unit } = rcOf(mins);
+    // Archivo Bold digits and "h"/"m" measure about 0.62em each in Chrome.
+    const drawn = value.length * 0.62 * (unit ? 40 : 28) + (unit ? 4 + unit.length * 0.62 * 18 : 0);
+    assert.ok(rc * 0.55 * 40 >= drawn, `${value}${unit}: reserves ${rc * 22}px for ${drawn.toFixed(0)}px of text`);
+  }
+  assert.equal(rcOf(31901).value, "531h 41m");
+  assert.ok(rcOf(23).rc <= 4, "a short wait reserves no more than it did");
+});
+
+test("By panel: the key strip comes first, teams sit under group labels, and Unassigned is the last column", () => {
+  const markup = board({ ...day, teams: [...day.teams, team("3007", { panel_id: null })] });
+  assert.ok(markup.indexOf('id="bd-key-t"') < markup.indexOf('class="bd-panel '), "the key is above the panels");
+  assert.match(markup, /class="bd-keyrow/);
+  assert.doesNotMatch(markup, /bd-side/);
+  assert.ok(markup.indexOf("bd-pn-p1") < markup.indexOf("bd-pn-unassigned"));
+  const labels = [...markup.matchAll(/<h3 class="bd-gl">([^<]*)/g)].map((m) => m[1].trim());
+  assert.deepEqual(labels, ["In the queue", "Not interviewed", "Finished", "Not interviewed"]);
+});
+
+test("Hide completed drops the Finished group, label and all", () => {
+  assert.match(board(day), /Finished/);
+  assert.doesNotMatch(board(day, { hideDone: true }), /Finished/);
+});
+
+test("only By panel is locked to the window; the pit floor stays free to grow", () => {
+  assert.match(board(day), /<div class="board bd-fit">/);
+  assert.match(board(day, { view: "pits" }), /<div class="board">/);
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Fragment, useMemo, type CSSProperties, type ReactNode } from "react";
 import { STATUS_META } from "@/lib/status";
 import { PitMap, StatusSwatches } from "@/components/PitMap";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -16,15 +16,17 @@ import {
   notebookMarker,
   plural,
   statusClass,
+  tileSections,
   waitParts,
   type Marker,
   type PanelGroup,
   type TileData,
 } from "./boardLogic";
-import { TileTime } from "./TileTime";
+import { TileTime, useMinutes } from "./TileTime";
 
 /**
- * The Live board, drawn ("Panel columns, refined", design/board-redesign/).
+ * The Live board, drawn ("Panel columns, refined", design/board-redesign/; By
+ * panel on one screen, design/board-one-screen/).
  *
  * Meant for a TV in the judges' room, read from about three metres, and for
  * a phone opened from the landing page. Everything it shows comes in as
@@ -55,12 +57,11 @@ export function BoardView({ state, online, view, hideDone, onView, onHideDone }:
   const active = state.requests.filter((r) => r.status === "interviewing").length;
   const done = state.requests.filter((r) => r.status === "completed").length;
 
-  const unassigned = groups.find((g) => !g.panel);
-  const panels = groups.filter((g) => g.panel);
   const back = backLinkFor(state.viewer.role);
 
   return (
-    <div className="board">
+    // By panel is held to the window's height; the pit floor stays free to grow.
+    <div className={`board${view === "queue" ? " bd-fit" : ""}`}>
       <header className="bd-hd">
         <div className="bd-hl">
           {/* The board opens in a new tab, so Back does nothing: say where to go. */}
@@ -140,16 +141,12 @@ export function BoardView({ state, online, view, hideDone, onView, onHideDone }:
           <PitMap state={state} hideDone={hideDone} />
         ) : (
           <>
-            <div className="bd-body">
-              <div className="bd-panels">
-                {panels.map((g) => (
-                  <PanelCard key={g.panel!.id} group={g} hideDone={hideDone} state={state} />
-                ))}
-              </div>
-              <div className="bd-side">
-                <ColourKey categories={state.categories} divisions={state.divisions} used={divisionsInUse(state.divisions, state.teams)} />
-                {unassigned ? <PanelCard group={unassigned} hideDone={hideDone} state={state} /> : null}
-              </div>
+            <ColourKey categories={state.categories} divisions={state.divisions} used={divisionsInUse(state.divisions, state.teams)} />
+            {/* Unassigned, when there is one, comes last out of groupByPanel: the last column. */}
+            <div className="bd-panels">
+              {groups.map((g) => (
+                <PanelCard key={g.panel?.id ?? "unassigned"} group={g} hideDone={hideDone} state={state} />
+              ))}
             </div>
             <p className="bd-pkey">
               <StatusSwatches />
@@ -179,7 +176,6 @@ function PanelCard({ group, hideDone, state }: { group: PanelGroup; hideDone: bo
   const { panel, teams } = group;
   const shown = teams.filter((t) => !hideDone || t.status !== "completed");
   const id = `bd-pn-${panel?.id ?? "unassigned"}`;
-  const firstQuiet = shown.findIndex(isQuiet);
 
   return (
     <section
@@ -188,9 +184,11 @@ function PanelCard({ group, hideDone, state }: { group: PanelGroup; hideDone: bo
     >
       <header>
         <div className="bd-pr">
-          <h2 id={id}>{panel?.name ?? "Unassigned"}</h2>
+          <h2 id={id} title={panel?.name}>
+            {panel?.name ?? "Unassigned"}
+          </h2>
           {panel ? (
-            <span className="bd-pd">
+            <span className="bd-pd" title={panel.division}>
               <i className="bd-dvs" aria-hidden="true" />
               {panel.division}
             </span>
@@ -205,23 +203,44 @@ function PanelCard({ group, hideDone, state }: { group: PanelGroup; hideDone: bo
           {!panel ? (
             "No panel yet"
           ) : panel.judges.length ? (
-            panel.judges.join(" · ")
+            // One line each on a wide screen; the separator is for a phone's single line.
+            panel.judges.map((judge, i) => (
+              <Fragment key={i}>
+                {i ? <span className="bd-sep"> · </span> : null}
+                <span className="bd-j" title={judge}>
+                  {judge}
+                </span>
+              </Fragment>
+            ))
           ) : (
             <span className="bd-na">NA</span>
           )}
         </p>
       </header>
 
-      <ul className={`bd-g2${panel ? "" : " bd-g2--one"}`}>
-        {shown.map((tile, i) => (
-          <TileView key={tile.team.id} tile={tile} categories={state.categories} first={i === firstQuiet} />
-        ))}
-      </ul>
+      <div className="bd-col">
+        {tileSections(shown).map((section) => {
+          const firstQuiet = section.tiles.findIndex(isQuiet);
+          return (
+            <div key={section.label} className="bd-grp">
+              <h3 className="bd-gl">
+                {section.label} <b>{section.tiles.length}</b>
+              </h3>
+              <ul className="bd-g2">
+                {section.tiles.map((tile, i) => (
+                  <TileView key={tile.team.id} tile={tile} categories={state.categories} first={i === firstQuiet} />
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        {!teams.length ? <p className="bd-pnone">No teams</p> : null}
+      </div>
     </section>
   );
 }
 
-/** Not yet and complete: full tiles on a TV, number-only chips on a phone. */
+/** Not yet and complete: rows on a wide screen, number-only chips on a phone. */
 const isQuiet = (t: TileData) => t.status === null || t.status === "completed";
 
 /* How many characters of the time's own font size sit beside the number (the
@@ -238,14 +257,14 @@ function TileView({ tile, categories, first }: { tile: TileData; categories: Tea
   // --num-len drives the fit-to-tile shrink of .bd-n (globals.css): a plain
   // size reads a 4-digit number fine but clips a longer one (a real
   // 6-character number was cut to its first five).
-  const reserve = big
-    ? 4 // "NN min" at the wait's size, which --bd-tf names for this tile
-    : tile.slotStart
-      ? slotLabel(tile.slotStart).length + 1
-      : tile.since && status && status !== "completed"
-        ? ELAPSED_CHARS
-        : 0;
+  const reserve = tile.slotStart
+    ? slotLabel(tile.slotStart).length + 1
+    : tile.since && status && status !== "completed"
+      ? ELAPSED_CHARS
+      : 0;
   const style = { "--num-len": team.number.length, "--bd-rc": reserve } as CSSProperties;
+  // The row shows only the number and time: the rest is here on hover.
+  const title = `${team.number} · ${team.name} · ${meta ? meta.short : "Not yet"}`;
 
   const category = categories.find((c) => c.id === team.category);
   const name = (
@@ -263,21 +282,20 @@ function TileView({ tile, categories, first }: { tile: TileData; categories: Tea
 
   if (big) {
     return (
-      <li className={cls} style={style}>
-        <div className="bd-l">
-          <span className="bd-n">{team.number}</span>
-          <span className="bd-st">{STATUS_META.requested.label}</span>
-          {name}
-        </div>
-        <BigWait since={tile.since} />
-      </li>
+      <RequestCard tile={tile} className={cls} title={title}>
+        <span className="bd-st">{STATUS_META.requested.label}</span>
+        {name}
+      </RequestCard>
     );
   }
 
   return (
-    <li className={cls} style={style}>
+    <li className={cls} style={style} title={title}>
       <div className="bd-tr">
-        <span className="bd-n">{team.number}</span>
+        {/* The box a row's number shrinks to; not there at all on a phone. */}
+        <span className="bd-nbx">
+          <span className="bd-n">{team.number}</span>
+        </span>
         <TileTime tile={tile} className="bd-tt" />
       </div>
       <div className="bd-st">{meta ? meta.short : "Not yet"}</div>
@@ -286,30 +304,50 @@ function TileView({ tile, categories, first }: { tile: TileData; categories: Tea
   );
 }
 
-/** "11 min" at the size of the thing it is about; re-read every 15 seconds like Elapsed. */
-function BigWait({ since }: { since: string | null }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => tick((n) => n + 1), 15_000);
-    return () => clearInterval(t);
-  }, []);
+/**
+ * A team that needs a judge now, with the wait at the size of the thing it is
+ * about. It reads the clock itself, so the wait it draws and the room reserved
+ * for it always agree.
+ */
+function RequestCard({
+  tile,
+  className,
+  title,
+  children,
+}: {
+  tile: TileData;
+  className: string;
+  title: string;
+  children: ReactNode;
+}) {
+  const mins = useMinutes(tile.since);
+  const wait = mins === null ? null : waitParts(mins);
+  // In characters of the wait's big size: hours are set at 0.7 of it but are mostly wide glyphs, "min" at 0.45.
+  const reserve = !wait
+    ? 0
+    : Math.ceil(wait.unit ? wait.value.length + 0.2 + wait.unit.length * 0.45 : wait.value.length * 0.8);
+  const style = { "--num-len": tile.team.number.length, "--bd-rc": reserve } as CSSProperties;
 
-  const mins = since ? Math.round((Date.now() - Date.parse(since)) / 60000) : NaN;
-  if (!Number.isFinite(mins)) return null;
-
-  const { value, unit } = waitParts(Math.max(0, mins));
   return (
-    <div className="bd-r">
-      <b className={unit ? undefined : "bd-long"} suppressHydrationWarning>
-        {value}
-      </b>
-      {unit ? (
-        <>
-          {" "}
-          <span suppressHydrationWarning>{unit}</span>
-        </>
+    <li className={className} style={style} title={title}>
+      <div className="bd-l">
+        <span className="bd-n">{tile.team.number}</span>
+        {children}
+      </div>
+      {wait ? (
+        <div className="bd-r">
+          <b className={wait.unit ? undefined : "bd-long"} suppressHydrationWarning>
+            {wait.value}
+          </b>
+          {wait.unit ? (
+            <>
+              {" "}
+              <span suppressHydrationWarning>{wait.unit}</span>
+            </>
+          ) : null}
+        </div>
       ) : null}
-    </div>
+    </li>
   );
 }
 
@@ -330,28 +368,34 @@ function ColourKey({ categories, divisions, used }: { categories: TeamCategoryVi
     ["bd-s-none", "Not yet in the queue"],
   ];
   return (
-    <section className="bd-key" aria-labelledby="bd-key-t">
+    <section className="bd-keyrow bd-keyrow--top" aria-labelledby="bd-key-t">
       <h2 id="bd-key-t">What the colours mean</h2>
       <ul>
         {statuses.map(([cls, label]) => (
-          <li key={cls}>
+          <li key={cls} className="bd-ki">
             <i className={`bd-sw ${cls}`} aria-hidden="true" />
             {label}
           </li>
         ))}
-        {markerKey(categories).map((c, i) => (
-          <li key={c.id} className={i === 0 ? "bd-gap" : undefined}>
+      </ul>
+      <ul>
+        {markerKey(categories).map((c) => (
+          <li key={c.id} className="bd-ki">
             <i className={`bd-nb bd-nb--${c.marker === "full" ? "f" : c.marker === "half" ? "d" : "u"}`} aria-hidden="true" />
             {c.label}
           </li>
         ))}
-        {used.map((d, i) => (
-          <li key={d} className={`${divisionClass(d, divisions)}${i === 0 ? " bd-gap" : ""}`}>
-            <i className="bd-rg" aria-hidden="true" />
-            {d}
-          </li>
-        ))}
       </ul>
+      {used.length ? (
+        <ul>
+          {used.map((d) => (
+            <li key={d} className={`bd-ki ${divisionClass(d, divisions)}`}>
+              <i className="bd-rg" aria-hidden="true" />
+              {d}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }

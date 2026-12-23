@@ -295,10 +295,10 @@ h3,
  * Read from the far end of a hall, off a projector, by someone walking
  * past, and opened on a phone from the landing page. Scoped to .board
  * with a bd- prefix, the way .landing and .teampage are. The mock values
- * are the 1920-wide targets: --bd-u scales them up on a bigger screen and
- * never down, so a tile's number stays at 44px and the panels wrap to
- * more rows on a laptop instead. --bd-h does the same for the header
- * strip but may shrink to 0.7 so one row of it still fits at 1366.
+ * are the 1920-wide targets: --bd-u is 1px there and below, and grows only
+ * on a screen that is really larger. --bd-h does the same for the header
+ * strip but may shrink to 0.7 so one row of it still fits at 1366. By
+ * panel is held to one window from 1200px (design/board-one-screen/).
  *
  * Colour is signal: status colours only for status (--c is the fill, --ci
  * the ink that clears AA on it), division colours only for the marker and
@@ -310,8 +310,16 @@ h3,
 
 body:has(.board) > .theme-toggle { display: none; }
 body:has(.board) {
-  --bd-u: max(1px, calc(100vw / 1920));
-  --bd-h: max(0.7px, calc(100vw / 1920));
+  --bd-u: 1px;
+  --bd-h: clamp(0.7px, calc(100vw / 1920), 1px);
+}
+/* Zooming out widens the window in CSS pixels, so a size tied to 100vw grew by
+   what the zoom took away. A zoomed-out 1920 screen is under 1dppx. */
+@media (min-width: 1921px) and (min-resolution: 1dppx) {
+  body:has(.board) {
+    --bd-u: max(1px, calc(100vw / 1920));
+    --bd-h: max(0.7px, calc(100vw / 1920));
+  }
 }
 
 .board {
@@ -334,7 +342,7 @@ body:has(.board) {
 .board h1, .board h2, .board h3, .board p, .board ul { margin: 0; padding: 0; }
 .board ul { list-style: none; }
 
-.bd-title, .bd-wait b, .bd-wait span, .bd-tal b, .bd-n, .bd-tt, .bd-r, .bd-panel h2, .bd-fh b, .bd-pnum, .bd-key h2, .bd-chipn {
+.bd-title, .bd-wait b, .bd-wait span, .bd-tal b, .bd-n, .bd-tt, .bd-r, .bd-panel h2, .bd-fh b, .bd-pnum, .bd-chipn {
   font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -360,14 +368,15 @@ body:has(.board) {
 .bd-hl { display: flex; flex-direction: column; justify-content: center; gap: calc(4 * var(--bd-h)); }
 .bd-title { font-weight: 700; font-size: calc(40 * var(--bd-h)); line-height: 1.1; letter-spacing: -0.02em; }
 
-.bd-wait {
+/* Two classes: `.board p` zeroes padding and outranks a lone one. --none needs the same, to stay on top. */
+.board .bd-wait {
   display: flex; align-items: center; gap: calc(20 * var(--bd-h));
   padding: 0 calc(36 * var(--bd-h)) 0 calc(32 * var(--bd-h));
   border-radius: calc(20 * var(--bd-h)); background: var(--waiting); color: var(--waiting-ink);
 }
 .bd-wait b { font-weight: 700; font-size: calc(96 * var(--bd-h)); line-height: 1; letter-spacing: -0.03em; }
 .bd-wait span { max-width: calc(190 * var(--bd-h)); font-weight: 700; font-size: calc(28 * var(--bd-h)); line-height: 1.1; letter-spacing: 0.02em; text-transform: uppercase; }
-.bd-wait--none {
+.board .bd-wait--none {
   align-self: center; padding: calc(16 * var(--bd-h)) calc(28 * var(--bd-h));
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-subtle);
   font-weight: 500; font-size: calc(26 * var(--bd-h)); line-height: 1.2; letter-spacing: 0; text-transform: none;
@@ -419,14 +428,12 @@ body:has(.board) {
 }
 .bd-fs:hover { color: var(--ink); }
 
-/* ---- By panel: a column per panel, a narrow column for the rest ---- */
+/* ---- By panel: a column per panel; wrapping below 1200px ---- */
 .bd-main { display: flex; flex: 1; flex-direction: column; gap: calc(16 * var(--bd-u)); }
-.bd-body { display: flex; flex: 1; align-items: flex-start; gap: calc(20 * var(--bd-u)); }
 .bd-panels {
-  display: grid; flex: 1; min-width: 0; align-items: start; gap: calc(20 * var(--bd-u));
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(480 * var(--bd-u))), 1fr));
+  display: grid; min-width: 0; align-items: start; gap: calc(10 * var(--bd-u));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(240 * var(--bd-u))), 1fr));
 }
-.bd-side { display: flex; flex: none; width: calc(260 * var(--bd-u)); min-width: 0; flex-direction: column; gap: calc(16 * var(--bd-u)); }
 .bd-pkey { display: none; }
 
 .bd-panel {
@@ -441,8 +448,17 @@ body:has(.board) {
 .bd-na { font-style: italic; }
 .bd-dvs { display: inline-block; flex: none; width: 14px; height: 14px; border: 3px solid var(--bd-dv); border-radius: 4px; }
 
+.bd-col { display: flex; flex-direction: column; gap: calc(4 * var(--bd-u)); }
+.bd-gl {
+  display: flex; flex: none; align-items: center; gap: 6px; color: var(--ink-subtle);
+  font-family: inherit; font-weight: 500; font-size: calc(12 * var(--bd-u)); line-height: calc(18 * var(--bd-u)); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.bd-gl b { color: var(--ink); font-weight: 500; }
+.bd-gl::after { flex: 1; height: 1px; background: var(--line); content: ""; }
+.bd-pnone { color: var(--ink-subtle); font-size: calc(13 * var(--bd-u)); }
+.bd-nbx { display: contents; }
+
 .bd-g2 { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: calc(8 * var(--bd-u)); }
-.bd-g2--one { grid-template-columns: 1fr; }
 
 .bd-tile {
   --bd-nom: calc(44 * var(--bd-u));
@@ -488,11 +504,7 @@ body:has(.board) {
 .bd-nb--d { background: linear-gradient(90deg, currentColor 50% , transparent 50%); }
 .bd-nb--u { background: transparent; }
 
-/* ---- the colour key ---- */
-.bd-key { padding: calc(14 * var(--bd-u)) calc(16 * var(--bd-u)); border: 1px solid var(--line); border-radius: calc(16 * var(--bd-u)); background: var(--surface); }
-.bd-key h2 { margin-bottom: calc(8 * var(--bd-u)); color: var(--ink-subtle); font-weight: 700; font-size: calc(15 * var(--bd-u)); line-height: calc(20 * var(--bd-u)); letter-spacing: 0.14em; text-transform: uppercase; }
-.bd-key li { display: flex; align-items: center; gap: calc(10 * var(--bd-u)); color: var(--ink); font-size: calc(16 * var(--bd-u)); line-height: calc(24 * var(--bd-u)); }
-.bd-key .bd-gap { margin-top: calc(8 * var(--bd-u)); }
+/* ---- swatches ---- */
 .bd-sw { display: inline-block; flex: none; width: 16px; height: 16px; border: 1px solid transparent; border-radius: 5px; }
 .board .bd-sw.bd-s-none { border-color: var(--line-strong); }
 .bd-rg { display: inline-block; flex: none; width: 16px; height: 16px; border: 3px solid var(--bd-dv); border-radius: 5px; }
@@ -545,7 +557,108 @@ body:has(.board) {
 .bd-mu { color: var(--ink-subtle); }
 .bd-vr { width: 1px; height: 24px; background: var(--line); }
 
-/* ---- below 1200px: the header stacks (waiting block full width) and the side column drops under the panels ---- */
+/* By panel's key, one strip under the header. --bd-h, so it stays one line at 1366. */
+.bd-keyrow--top {
+  flex: none; gap: 4px max(6px, calc(48 * var(--bd-h) - 32px)); min-height: calc(34 * var(--bd-h)); padding: 4px max(8px, calc(14 * var(--bd-h)));
+  border: 1px solid var(--line); border-radius: calc(10 * var(--bd-u)); background: var(--surface); font-size: max(12px, calc(14 * var(--bd-h))); line-height: 20px;
+}
+.bd-keyrow--top h2 { color: var(--ink-subtle); font-family: inherit; font-weight: 500; font-size: inherit; letter-spacing: normal; }
+.bd-keyrow--top ul { display: flex; flex-wrap: wrap; align-items: center; gap: 4px max(6px, calc(48 * var(--bd-h) - 32px)); }
+.bd-keyrow--top ul + ul { border-left: 1px solid var(--line); padding-left: max(6px, calc(48 * var(--bd-h) - 32px)); }
+.bd-keyrow--top .bd-ki { gap: max(4px, calc(6 * var(--bd-h))); }
+.bd-keyrow--top .bd-sw, .bd-keyrow--top .bd-rg { width: max(11px, calc(14 * var(--bd-h))); height: max(11px, calc(14 * var(--bd-h))); border-radius: 4px; }
+.bd-keyrow--top .bd-nb { width: max(11px, calc(12 * var(--bd-h))); height: max(11px, calc(12 * var(--bd-h))); }
+
+/* ---- 768px and up: requesting teams are cards, every other team is one row ---- */
+@media screen and (min-width: 768px) {
+  .bd-panel { container: bd-panel / inline-size; gap: 0; padding: 0 calc(8 * var(--bd-u)) calc(8 * var(--bd-u)); border-radius: calc(14 * var(--bd-u)); }
+  .bd-panel > header { padding: calc(8 * var(--bd-u)) 0 calc(6 * var(--bd-u)); }
+  .bd-pr {
+    display: grid; align-items: center; gap: 0 calc(6 * var(--bd-u));
+    grid-template: "name count" calc(28 * var(--bd-u)) "div div" calc(18 * var(--bd-u)) / minmax(0, 1fr) auto;
+  }
+  .bd-panel h2 { grid-area: name; overflow: hidden; font-size: calc(22 * var(--bd-u)); line-height: calc(28 * var(--bd-u)); text-overflow: ellipsis; white-space: nowrap; }
+  .bd-pd { grid-area: div; display: block; min-width: 0; overflow: hidden; font-size: calc(13 * var(--bd-u)); line-height: calc(18 * var(--bd-u)); text-overflow: ellipsis; white-space: nowrap; }
+  .bd-pcount { grid-area: count; font-size: calc(13 * var(--bd-u)); }
+  .bd-dvs { width: 12px; height: 12px; margin-right: calc(6 * var(--bd-u)); vertical-align: -1px; }
+  /* Room for two judges whatever the panel has, so the first cards line up. */
+  .bd-pj { min-height: calc(38 * var(--bd-u)); font-size: calc(14 * var(--bd-u)); line-height: calc(19 * var(--bd-u)); }
+  .bd-j { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bd-sep { display: none; }
+
+  /* One flex column of labels, cards and rows, so a short column can shrink them all. */
+  .bd-grp, .bd-g2 { display: contents; }
+  .bd-grp + .bd-grp > .bd-gl { margin-top: calc(4 * var(--bd-u)); }
+
+  /* No height or min-height: a row shrinks as far as what is in it, which is 28px for one line (.bd-tr below). */
+  .bd-tile:not(.bd-tile--big) {
+    --bd-nom: calc(22 * var(--bd-u));
+    flex: 0 1 calc(38 * var(--bd-u)); flex-direction: row; align-items: center; justify-content: flex-start; gap: calc(6 * var(--bd-u));
+    height: auto; padding: calc(2 * var(--bd-u)) calc(8 * var(--bd-u)); border-radius: calc(10 * var(--bd-u));
+  }
+  /* Notebook dot first, in the row's ink. */
+  .board .bd-tile:not(.bd-tile--big) .bd-nm { order: -1; flex: none; color: inherit; }
+  .bd-tile .bd-nb { width: 11px; height: 11px; }
+  /* A time that leaves the number no room at about 14px (another day's booking, a narrow column) goes under it. */
+  .bd-tr { flex: 1; flex-wrap: wrap; align-content: center; min-width: 0; min-height: calc(22 * var(--bd-u)); align-items: center; gap: 0 calc(4 * var(--bd-u)); }
+  .bd-nbx { display: block; flex: 1 1 calc(var(--num-len, 5) * 9 * var(--bd-u)); min-width: 0; container-type: inline-size; }
+  .bd-nbx .bd-n { display: block; font-size: min(var(--bd-nom), calc(100cqw / (var(--num-len, 5) * 0.62))); }
+  .bd-tt { flex: none; margin-left: auto; font-size: calc(16 * var(--bd-u)); line-height: calc(16 * var(--bd-u)); }
+
+  .bd-tile--big {
+    --bd-nom: calc(40 * var(--bd-u));
+    container-type: size; flex: 0 1 calc(132 * var(--bd-u)); flex-direction: column; align-items: flex-start; justify-content: center; gap: 0;
+    height: calc(132 * var(--bd-u)); min-height: calc(84 * var(--bd-u)); overflow: hidden; padding: 0 calc(8 * var(--bd-u)); border-radius: calc(10 * var(--bd-u));
+  }
+  .bd-l { display: contents; }
+  .bd-tile--big .bd-n { order: 1; font-size: min(var(--bd-nom), 34cqh, calc(100cqw / (var(--num-len, 5) * 0.62))); line-height: 1.08; }
+  .bd-r { order: 2; gap: 0.1em; font-size: min(calc(44 * var(--bd-u)), 36cqh, calc(100cqw / (var(--bd-rc, 4) * 0.55))); line-height: 1.08; }
+  .bd-r b { font-size: 1em; line-height: 1.08; white-space: nowrap; }
+  .bd-r b.bd-long { font-size: 0.7em; }
+  .bd-r span { font-size: max(12px, 0.45em); }
+  .bd-tile--big .bd-nm { order: 3; max-width: 100%; font-size: calc(13 * var(--bd-u)); }
+
+  /* Kept for a screen reader; the row's title has them on hover. */
+  .bd-tile .bd-st, .bd-tile:not(.bd-tile--big) .bd-nt {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  /* A short card gives up its name before its number or wait. */
+  @container (max-height: 108px) {
+    .bd-tile--big .bd-nm { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
+  }
+
+  @container bd-panel (max-width: 170px) {
+    .bd-pr { grid-template: "name" calc(22 * var(--bd-u)) "div" calc(18 * var(--bd-u)) "count" calc(16 * var(--bd-u)) / minmax(0, 1fr); }
+    .bd-panel h2 { font-size: calc(18 * var(--bd-u)); line-height: calc(22 * var(--bd-u)); }
+    .bd-pcount { margin-left: 0; font-size: calc(12 * var(--bd-u)); }
+    .bd-pj { min-height: calc(32 * var(--bd-u)); font-size: calc(12 * var(--bd-u)); line-height: calc(16 * var(--bd-u)); }
+    .bd-gl { gap: 3px; letter-spacing: -0.01em; }
+    .bd-tile:not(.bd-tile--big) { gap: calc(4 * var(--bd-u)); padding-inline: calc(6 * var(--bd-u)); }
+    .bd-tile--big { padding: 0 calc(6 * var(--bd-u)); }
+    .bd-tt { font-size: calc(14 * var(--bd-u)); line-height: calc(13 * var(--bd-u)); }
+    .bd-x { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  /* The narrowest columns: less padding, and a group label may take two lines. */
+  @container bd-panel (max-width: 115px) {
+    .bd-tile:not(.bd-tile--big) { gap: 3px; padding-inline: 4px; }
+    .bd-tt { font-size: calc(12 * var(--bd-u)); }
+    .bd-gl { display: block; white-space: normal; }
+  }
+}
+
+/* ---- from 1200px By panel is exactly one window: columns in one line, rows shrinking before a column scrolls ---- */
+@media (min-width: 1200px) {
+  .board.bd-fit { height: 100dvh; }
+  .bd-fit .bd-main { min-height: 0; gap: calc(12 * var(--bd-u)); }
+  .bd-panels {
+    flex: 1; min-height: 0; align-items: stretch; overflow-x: auto;
+    grid-template: minmax(0, 1fr) / none; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr);
+  }
+  .bd-panel { min-height: 0; }
+  .bd-col { flex: 1; min-height: 0; overflow-y: auto; }
+}
+
+/* ---- below 1200px: the header stacks (waiting block full width) and the panels wrap ---- */
 @media (max-width: 1199px) {
   .board { gap: 12px; padding: 8px 16px 24px; }
   .bd-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px 8px; min-height: 0; }
@@ -558,10 +671,10 @@ body:has(.board) {
   /* Live and the toggle share the back link's 44px row; the title sits under it. */
   .bd-live { grid-column: 2; grid-row: 1; align-self: start; height: 44px; color: var(--ink-subtle); font-size: 14px; }
   .bd-crow .theme-toggle { grid-column: 3; grid-row: 1; align-self: start; width: 44px; height: 44px; margin-right: -12px; border-radius: 12px; }
-  .bd-wait { grid-column: 1 / -1; grid-row: 2; height: 84px; gap: 16px; padding: 0 20px; border-radius: 18px; }
+  .board .bd-wait { grid-column: 1 / -1; grid-row: 2; height: 84px; gap: 16px; padding: 0 20px; border-radius: 18px; }
   .bd-wait b { font-size: 64px; }
   .bd-wait span { max-width: none; font-size: 22px; }
-  .bd-wait--none { height: auto; min-height: 56px; justify-content: center; font-size: 20px; }
+  .board .bd-wait--none { height: auto; min-height: 56px; justify-content: center; font-size: 20px; }
   .bd-tal { grid-column: 1 / -1; grid-row: 3; gap: 20px; font-size: 15px; }
   .bd-tal li { flex-direction: row; align-items: baseline; gap: 5px; }
   .bd-tal b { font-size: 20px; }
@@ -572,9 +685,7 @@ body:has(.board) {
   .bd-chk input { width: 22px; height: 22px; }
   .bd-fs { grid-column: 2 / 4; grid-row: 5; }
 
-  .bd-body { flex-direction: column; align-items: stretch; gap: 12px; }
   .bd-panels { width: 100%; flex: none; }
-  .bd-side { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: start; gap: 12px; }
 }
 
 /* ---- phone (< 768px): sections instead of cards, chips for the quiet teams ---- */
@@ -584,8 +695,8 @@ body:has(.board) {
   .bd-title { font-size: 18px; }
   .bd-fs { display: none; }
   .bd-main { gap: 10px; }
-  .bd-body, .bd-panels, .bd-side { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
-  .bd-side .bd-key { display: none; }
+  .bd-panels { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  .bd-keyrow--top { display: none; }
 
   .bd-panel { gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; }
   .bd-panel > header { display: flex; height: 48px; flex-direction: column; justify-content: center; }
@@ -594,7 +705,8 @@ body:has(.board) {
   .bd-pd, .bd-pcount { font-size: 14px; }
   .bd-pj { margin-top: 0; font-size: 14px; line-height: 18px; }
 
-  .bd-g2, .bd-g2--one { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .bd-col, .bd-grp { display: flex; flex-direction: column; gap: 6px; }
+  .bd-g2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .bd-tile { --bd-nom: 22px; --bd-tf: 15px; grid-column: span 2; height: 66px; padding: 5px 10px; border-radius: 12px; }
   .bd-tt { font-size: 15px; line-height: 20px; }
   .bd-st { font-size: 14px; line-height: 16px; }
