@@ -21,6 +21,7 @@ Newest first. Each version links to its section below.
 
 | Version | Live on | PR | Merge commit | What |
 |---|---|---|---|---|
+| [2.3.0](#version-230-judging-board-in-one-window) | 2026-12-23 | [#27](https://github.com/Krittee/Judge-Advisor-Stuff/pull/27) | `1119fee` | Judging Board: every panel in one window, teams that need a judge first |
 | [2.2.7](#version-227-award-rows-fit-referee-flags-in-full-in-the-side-panel) | 2026-12-02 | [#26](https://github.com/Krittee/Judge-Advisor-Stuff/pull/26) | `4b64da1` | Award rows fit (Blended division cards); referee flags in full in the side panel |
 | [2.2.6](#version-226-the-interview-language-is-big-and-on-the-right) | 2026-12-01 | [#25](https://github.com/Krittee/Judge-Advisor-Stuff/pull/25) | `15b5867` | Big EN/TH interview language tag for judges and the desk |
 | [2.2.5](#version-225-compare-nominees-on-the-ja-awards-tab) | 2026-11-30 | [#24](https://github.com/Krittee/Judge-Advisor-Stuff/pull/24) | `824ede3` | JA Awards tab compares nominees: ranks, scores, flags, review mark |
@@ -42,6 +43,19 @@ first numbered 2.2.0 and shipped as 2.1.3. Individual bug fixes are logged in
 `FIXES.md`.
 
 ---
+
+## Version 2.3.0: Judging Board in one window
+
+Live 2026-12-23 via PR #27, merged as `1119fee`.
+
+- By panel shows one column per panel, all in one line and as tall as the window from 1200px wide.
+- Each panel groups its teams: In the queue (longest wait first, then on the way, then interviewing), Not interviewed, Finished. "Hide completed" still hides Finished.
+- The colour key is one strip above the panels.
+- Browser zoom works, and a long wait no longer runs into the team number.
+- Screens only: no API, store or database change, so no Neon run. The Pit floor is unchanged.
+- Not checked in Safari, on a real iPhone or iPad, or on the event laptop.
+
+Design: `design/board-one-screen/PROMPT.md`. Details: `FIXES.md`.
 
 ## Version 2.2.7: Award rows fit; referee flags in full in the side panel
 
