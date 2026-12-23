@@ -4,6 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
+| 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `764685c` | Not yet (375 preview only) | Not released |
 | 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | iPhone Simulator only | Live in 2.2.6 (PR #25, 2026-12-01) |
@@ -35,6 +36,40 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 | 2026-10-31 | [Referee console scrolls the whole page on iPhone Safari](#referee-console-scrolls-the-whole-page-on-iphone-safari-2026-10-31) | `4415991` | Not yet | Live in 2.0.1 |
 | 2026-10-31 | [Referee Today tab: show only today's flags](#referee-today-tab-show-only-todays-flags-2026-10-31) | `e465303` | Yes | Live in 2.0.1 |
 | 2026-10-31 | [JA phone Sections sheet was empty](#ja-phone-sections-sheet-was-empty-2026-10-31) | `cfd7eb5` | Yes | Live in 2.0.1 |
+
+---
+
+## Judging Board: every panel in one window (2.3) (2026-12-23)
+
+### Problem / request
+
+The Judge Advisor wants to see every panel in one window. With 9 panels the By panel view was 3 columns and 1.6 screens tall, and zooming the browser out did not help. The colour key took a side column, a team that needed a judge was not set apart from the rest, and a very long wait ("531h 41m") ran into an 8-character team number.
+
+### Fix
+
+- By panel is now one column per panel, all in a single line, and from 1200px wide it is exactly as tall as the window. Unassigned teams, if any, are the last column.
+- In each panel the teams sit in three groups: In the queue (requested, longest wait first; then on the way; then interviewing), Not interviewed (booked by slot time, then the rest by number), Finished. "Hide completed" still hides the Finished group.
+- A team asking for a judge is a big card with the wait on its own line under the number, so the two cannot overlap. Every other team is one row; its name and status show on hover.
+- "What the colours mean" is one strip above the panels.
+- Zoom: the board's sizes were tied to the window width, which grows when you zoom out, so they grew back by the same amount. They now grow only on a screen that is really wider than 1920.
+- The number in the orange waiting block no longer touches its left edge (`.board p` was cancelling the block's padding).
+- When space is short the cards and rows shrink first; then a column scrolls inside itself, and columns never get narrower than 104px (past that the panels scroll sideways).
+- Tablets (768 to 1199) wrap the panels onto more lines and scroll. Phones keep their layout, with the group names added.
+- Board components and styles only: no API, type or store change. The Pit floor's layout is unchanged.
+
+### Testing
+
+Reproduced first on a made-up 9-panel event: 1748px tall at 1920 × 1080, and the same picture at 80% zoom. The new tests for the overlap, the zoom, the groups and the block's padding failed on the old code.
+
+- `npm test` 2103 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
+- Chrome, 9 panels: 1920 × 1080 and 1920 × 945, 80% zoom, 1366 × 650, dark and light, Hide completed: all in one window, no page scroll. 375: no sideways scroll.
+- Chrome, 12 panels with 10 teams each plus Unassigned: 1920 × 945 fits with no scroll at all; at 1366 × 650 the panels scroll sideways and long columns scroll inside; also 820 and 500 wide.
+- Pit floor with 121 pits: every pit in the same place and size as before.
+- Not checked: Safari, a real iPhone or iPad, the event laptop.
+
+### Commit / status
+
+`764685c`. Local, not released. Design and plan: `design/board-one-screen/PROMPT.md`.
 
 ---
 
