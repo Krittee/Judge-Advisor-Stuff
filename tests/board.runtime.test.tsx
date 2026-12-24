@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { mock } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { slotLabel } from "../src/components/ui";
@@ -255,7 +255,7 @@ test("By panel: the key strip comes first, teams sit under group labels, and Una
   assert.doesNotMatch(markup, /bd-side/);
   assert.ok(markup.indexOf("bd-pn-p1") < markup.indexOf("bd-pn-unassigned"));
   const labels = [...markup.matchAll(/<h3 class="bd-gl">([^<]*)/g)].map((m) => m[1].trim());
-  assert.deepEqual(labels, ["In the queue", "Not interviewed", "Finished", "Not interviewed"]);
+  assert.deepEqual(labels, ["In the queue", "Booked", "Not interviewed", "Finished", "Not interviewed"]);
 });
 
 test("Hide completed drops the Finished group, label and all", () => {
@@ -266,4 +266,89 @@ test("Hide completed drops the Finished group, label and all", () => {
 test("only By panel is locked to the window; the pit floor stays free to grow", () => {
   assert.match(board(day), /<div class="board bd-fit">/);
   assert.match(board(day, { view: "pits" }), /<div class="board">/);
+});
+
+/* ---- a booked slot coming due (design/board-booked-soon) ------------------- */
+
+// 11:23 in Bangkok, the clock the mock is drawn at.
+const AT = Date.parse("2026-10-20T11:23:00+07:00");
+const booked = (number: string, slot: string | null) => req(number, { status: "scheduled", kind: "slot", slot_start: slot, requested_at: "2026-10-20T08:00:00+07:00" });
+const bangkok = (day: number, clock: string) => `2026-10-${day}T${clock}:00+07:00`;
+
+/** Renders with the clock pinned; the tiles read it themselves. */
+function boardAt(now: number, state: AppState, view: "queue" | "pits" = "queue") {
+  mock.timers.enable({ apis: ["Date"], now });
+  try {
+    return board(state, { view });
+  } finally {
+    mock.timers.reset();
+  }
+}
+
+const tileOf = (markup: string, number: string) =>
+  [...markup.matchAll(/<li class="bd-tile[^>]*>.*?<\/li>/g)].map((m) => m[0]).find((li) => li.includes(`>${number}</span>`)) ?? "";
+
+test("a booking within 10 minutes is an orange card with its countdown; a later one stays grey", () => {
+  const state = appState(
+    [team("1101"), team("2202"), team("3303"), team("4404"), team("5505")],
+    [
+      booked("1101", bangkok(20, "11:30")),
+      booked("2202", bangkok(20, "12:40")),
+      booked("3303", bangkok(20, "11:14")),
+      booked("4404", bangkok(21, "11:23")),
+      booked("5505", bangkok(19, "06:00")),
+    ],
+  );
+  const markup = boardAt(AT, state);
+
+  const soon = tileOf(markup, "1101");
+  assert.match(soon, /^<li class="bd-tile bd-s-soon[ "]/);
+  assert.doesNotMatch(soon, /bd-s-bk/);
+  assert.equal(text(soon).includes("Booked in 7 min"), true, `a screen reader gets "Booked" and the countdown: ${text(soon)}`);
+  assert.match(soon, /title="1101 · Team 1101 · Booked 11:30\sAM, in 7 min"/);
+
+  assert.match(tileOf(markup, "3303"), /bd-s-soon/);
+  assert.match(text(tileOf(markup, "3303")), /11:14\sAMBooked 9 min late/);
+  assert.match(text(tileOf(markup, "5505")), /Mon 6:00\sAMBooked late/);
+
+  for (const n of ["2202", "4404"]) {
+    assert.match(tileOf(markup, n), /^<li class="bd-tile bd-s-bk"/, `${n} should stay grey`);
+    assert.doesNotMatch(tileOf(markup, n), /min|late/);
+  }
+  assert.match(markup, /<p class="bd-wait bd-wait--none">Nobody waiting<\/p>/, "a due booking is not a team waiting");
+});
+
+test("a missing or unreadable slot time stays grey, last in the group", () => {
+  const state = appState(
+    [team("1101"), team("2202"), team("3303")],
+    [booked("1101", null), booked("2202", "not a date"), booked("3303", bangkok(20, "11:30"))],
+  );
+  const markup = boardAt(AT, state);
+  for (const n of ["1101", "2202"]) assert.match(tileOf(markup, n), /^<li class="bd-tile bd-s-bk"/);
+  assert.ok(markup.indexOf(">3303</span>") < markup.indexOf(">1101</span>"));
+});
+
+// The interval that triggers the re-render needs a DOM to run; this checks that the
+// clock alone, with the same state, is enough to change the tile.
+test("the same state turns orange, counts down and goes late as time passes", () => {
+  const state = appState([team("1101")], [booked("1101", bangkok(20, "11:30"))]);
+  const at = (clock: string) => tileOf(boardAt(Date.parse(bangkok(20, clock)), state), "1101");
+  assert.match(at("11:19"), /bd-s-bk/);
+  assert.match(at("11:20"), /bd-s-soon.*in 10 min/);
+  assert.match(at("11:30"), /bd-s-soon.*>now</);
+  assert.match(at("11:39"), /bd-s-soon.*late/);
+});
+
+test("the Pit floor never wears the orange booking, even for one that is due", () => {
+  const state = appState([team("1101", { pit: "A1" }), team("2202", { pit: null })], [booked("1101", bangkok(20, "11:14")), booked("2202", bangkok(20, "11:25"))]);
+  const markup = boardAt(AT, state, "pits");
+  assert.doesNotMatch(markup, /bd-s-soon|10 min or less|late/);
+  assert.match(markup, /bd-pit bd-s-bk/);
+});
+
+test("both keys have the booked-soon entry, the top one after Requesting a judge", () => {
+  const markup = board(day);
+  assert.match(markup, /Requesting a judge<\/li><li class="bd-ki"><i class="bd-sw bd-s-soon" aria-hidden="true"><\/i>Booked, 10 min or less<\/li>/);
+  const phoneKey = markup.split('<p class="bd-pkey">')[1].split("</p>")[0];
+  assert.match(phoneKey, /bd-s-soon.*Booked, 10 min or less/);
 });

@@ -12,6 +12,7 @@ import {
   waitParts,
   backLinkFor,
   tileSections,
+  slotCountdown,
 } from "../src/components/board/boardLogic";
 
 /* The Live board's decisions, apart from how it is drawn: the tile order, the
@@ -78,7 +79,7 @@ test("a request with no readable time sorts after the dated ones, not first", ()
   assert.deepEqual(order(tiles), ["2", "1"]);
 });
 
-test("tileSections: In the queue, Not interviewed, Finished, in the board's order", () => {
+test("tileSections: In the queue, Booked, Not interviewed, Finished, in the board's order", () => {
   const tiles = [
     tile("1", "completed"),
     tile("2"),
@@ -91,7 +92,8 @@ test("tileSections: In the queue, Not interviewed, Finished, in the board's orde
   ].sort(boardOrder);
   assert.deepEqual(tileSections(tiles).map((s) => [s.label, s.tiles.map((t) => t.team.number)]), [
     ["In the queue", ["7", "6", "5", "4"]],
-    ["Not interviewed", ["8", "3", "2"]],
+    ["Booked", ["8", "3"]],
+    ["Not interviewed", ["2"]],
     ["Finished", ["1"]],
   ]);
 });
@@ -104,6 +106,46 @@ test("tileSections: an empty group is left out, and a cancelled request is Not i
   );
   assert.deepEqual(tileSections(group.teams).map((s) => s.label), ["Not interviewed"]);
   assert.deepEqual(tileSections([]), []);
+});
+
+test("tileSections: no booking, no Booked group; a booked team is not in Not interviewed", () => {
+  assert.deepEqual(tileSections([tile("1", "interviewing"), tile("2")]).map((s) => s.label), ["In the queue", "Not interviewed"]);
+  assert.deepEqual(tileSections([tile("1", "scheduled")]).map((s) => s.label), ["Booked"]);
+});
+
+/* ---- the countdown on a booked tile -------------------------------------------- */
+
+// 11:30 in Bangkok, and `left` minutes before it (negative: after).
+const SLOT = "2026-10-20T11:30:00+07:00";
+const before = (left) => Date.parse(SLOT) - left * 60_000;
+
+test("slotCountdown: quiet until exactly 10 minutes before, minutes to go round up", () => {
+  assert.equal(slotCountdown(SLOT, before(11)), null);
+  assert.equal(slotCountdown(SLOT, before(10) - 1000), null, "10:01 left");
+  assert.equal(slotCountdown(SLOT, before(10)), "in 10 min");
+  assert.equal(slotCountdown(SLOT, before(7)), "in 7 min");
+  assert.equal(slotCountdown(SLOT, before(6) - 1000), "in 7 min");
+  assert.equal(slotCountdown(SLOT, before(0) - 1000), "in 1 min");
+});
+
+test("slotCountdown: 'now' for the first minute, then minutes late rounded down", () => {
+  assert.equal(slotCountdown(SLOT, before(0)), "now");
+  assert.equal(slotCountdown(SLOT, before(0) + 59_000), "now");
+  assert.equal(slotCountdown(SLOT, before(-1)), "1 min late");
+  assert.equal(slotCountdown(SLOT, before(-9) + 59_000), "9 min late");
+  assert.equal(slotCountdown(SLOT, before(-65)), "1h 5m late");
+});
+
+test("slotCountdown: the whole date counts, not the clock; an earlier day is just 'late'", () => {
+  assert.equal(slotCountdown("2026-10-21T11:30:00+07:00", before(7)), null, "tomorrow, same clock time");
+  assert.equal(slotCountdown("2026-10-19T11:30:00+07:00", before(7)), "late");
+  assert.equal(slotCountdown("2026-10-20T23:59:00+07:00", Date.parse("2026-10-21T00:01:00+07:00")), "late");
+  assert.equal(slotCountdown("2026-10-21T00:03:00+07:00", Date.parse("2026-10-20T23:58:00+07:00")), "in 5 min", "across midnight");
+});
+
+test("slotCountdown: no time, or one that is not a time, says nothing", () => {
+  assert.equal(slotCountdown(null, before(0)), null);
+  assert.equal(slotCountdown("not a date", before(0)), null);
 });
 
 test("groupByPanel: every team once, the best request wins, Unassigned last, cancelled counts as none", () => {
@@ -229,8 +271,10 @@ for (const theme of ["dark", "light"]) {
     const t = (n) => token(app, n);
     const bookedInk = token(page, "bd-booked-ink");
     const doneTint = mix(t("done"), t("surface"), 22);
+    const soonTint = mix(t("waiting"), t("surface"), 24);
 
     const pairs = {
+      "booked-soon tile": [soonTint, t("ink")],
       "requesting tile": [t("waiting"), t("waiting-ink")],
       "on the way tile": [t("enroute"), t("enroute-ink")],
       "interviewing tile": [t("active"), t("active-ink")],
@@ -280,6 +324,8 @@ test("each status class pairs the fill and the ink the test above measures", () 
     );
   }
   assert.ok(css.includes("--bd-done-tint: color-mix(in srgb, var(--done) 22%, var(--surface));"));
+  assert.ok(css.includes("--bd-soon-tint: color-mix(in srgb, var(--waiting) 24%, var(--surface));"));
+  assert.ok(css.includes(".board .bd-s-soon { border: 2px solid var(--waiting); background: var(--bd-soon-tint); color: var(--ink); }"));
 });
 
 /* ---- the stylesheet --------------------------------------------------------------- */
