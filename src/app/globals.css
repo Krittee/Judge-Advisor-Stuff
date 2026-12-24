@@ -542,7 +542,7 @@ body:has(.board) {
   flex-direction: column; align-items: flex-start; justify-content: center; gap: 0;
   background: var(--surface); color: var(--ink-muted);
 }
-.board .bd-pit.bd-pit--shared { border-color: var(--caution); }
+.board .bd-pit.bd-pit--shared { border: 3px solid var(--caution); }
 .bd-shared-h { color: var(--caution-quiet); font-weight: 500; font-size: calc(15 * var(--bd-fu)); }
 .bd-shared-n { max-width: 100%; overflow: hidden; font-weight: 700; font-size: calc(22 * var(--bd-fu)); line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
 /* Too narrow for one line: number and code on top, status and time below.

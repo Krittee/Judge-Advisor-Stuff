@@ -379,6 +379,10 @@ test("pit floor: still one row, however narrow", () => {
   }
 });
 
+test("pit floor: a shared pit sets its whole border, since it has no division colour to inherit one from", () => {
+  assert.match(bare, /\.board \.bd-pit\.bd-pit--shared \{ border: 3px solid var\(--caution\); \}/);
+});
+
 test("the tiles never shrink below the mock's sizes on a laptop: the unit only scales up", () => {
   assert.match(bare, /--bd-u: max\(1px, calc\(100vw \/ 1920\)\)/);
 });
