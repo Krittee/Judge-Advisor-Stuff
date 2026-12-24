@@ -4,9 +4,9 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-12-24 | [Pit floor: a shared pit had no warning border](#pit-floor-a-shared-pit-had-no-warning-border-2026-12-24) | `47d466f` | Not needed (border only) | Not released |
-| 2026-12-24 | [Pit floor: tiles covered the next column](#pit-floor-tiles-covered-the-next-column-2026-12-24) | `5a702d5` | Not yet (375 preview only) | Not released |
-| 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Not released |
+| 2026-12-24 | [Pit floor: a shared pit had no warning border](#pit-floor-a-shared-pit-had-no-warning-border-2026-12-24) | `47d466f` | Not needed (border only) | Live in 2.3.1 (PR #28, 2026-12-24) |
+| 2026-12-24 | [Pit floor: tiles covered the next column](#pit-floor-tiles-covered-the-next-column-2026-12-24) | `5a702d5` | Not yet (375 preview only) | Live in 2.3.1 (PR #28, 2026-12-24) |
+| 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Live in 2.3.1 (PR #28, 2026-12-24) |
 | 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Live in 2.3.0 (PR #27, 2026-12-23) |
 | 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
@@ -66,7 +66,7 @@ New test, failing on the old code: the shared tile's rule sets the full border.
 
 ### Commit / status
 
-`47d466f`. Local, not released.
+`47d466f`. Live in 2.3.1 (PR #28, 2026-12-24).
 
 ---
 
@@ -103,7 +103,7 @@ New tests, three of them failing on the old code: the capped track, the stacked 
 
 ### Commit / status
 
-`5a702d5`. Local, not released. Design: option B (Stacked), on the design canvas.
+`5a702d5`. Live in 2.3.1 (PR #28, 2026-12-24). Design: option B (Stacked), on the design canvas.
 
 ---
 
@@ -136,7 +136,7 @@ New tests, written first and failing on the old code (the logic file as a whole,
 
 ### Commit / status
 
-`d8cbbfc`. Local, not released. Design and plan: `design/board-booked-soon/PROMPT.md`.
+`d8cbbfc`. Live in 2.3.1 (PR #28, 2026-12-24). Design and plan: `design/board-booked-soon/PROMPT.md`.
 
 ---
 

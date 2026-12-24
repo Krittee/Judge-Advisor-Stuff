@@ -21,6 +21,7 @@ Newest first. Each version links to its section below.
 
 | Version | Live on | PR | Merge commit | What |
 |---|---|---|---|---|
+| [2.3.1](#version-231-booked-slots-stand-out-pit-floor-fixes) | 2026-12-24 | [#28](https://github.com/Krittee/Judge-Advisor-Stuff/pull/28) | `3d2f1aa` | Judging Board: Booked group, orange outline from 10 minutes before the slot; two Pit floor fixes |
 | [2.3.0](#version-230-judging-board-in-one-window) | 2026-12-23 | [#27](https://github.com/Krittee/Judge-Advisor-Stuff/pull/27) | `1119fee` | Judging Board: every panel in one window, teams that need a judge first |
 | [2.2.7](#version-227-award-rows-fit-referee-flags-in-full-in-the-side-panel) | 2026-12-02 | [#26](https://github.com/Krittee/Judge-Advisor-Stuff/pull/26) | `4b64da1` | Award rows fit (Blended division cards); referee flags in full in the side panel |
 | [2.2.6](#version-226-the-interview-language-is-big-and-on-the-right) | 2026-12-01 | [#25](https://github.com/Krittee/Judge-Advisor-Stuff/pull/25) | `15b5867` | Big EN/TH interview language tag for judges and the desk |
@@ -43,6 +44,16 @@ first numbered 2.2.0 and shipped as 2.1.3. Individual bug fixes are logged in
 `FIXES.md`.
 
 ---
+
+## Version 2.3.1: Booked slots stand out; Pit floor fixes
+
+Live 2026-12-24 via PR #28, merged as `3d2f1aa`; version bump `39128d3`.
+
+- **Booked slots:** By panel has a Booked group. From 10 minutes before its slot a booked team
+  is an orange-outlined card with a countdown, then "now", then late. Code `d8cbbfc`.
+- **Pit floor:** tiles stay in their column with nine or more columns (`5a702d5`); a shared pit
+  shows its yellow border (`47d466f`).
+- Screens only, so no Neon run. Not checked in Safari, on a real iPhone or on the event laptop.
 
 ## Version 2.3.0: Judging Board in one window
 
