@@ -34,19 +34,22 @@ about the Pit floor, which does not change.
    lines (division marker, name; judges), rows are 24px, requested cards are 28px
    without the name, booked-soon cards 36px. In compact, a wait with hours makes
    the card 40px, two lines. The team count and division name stay in the markup.
+9. **Very narrow panels** (115px of content or less in compact, 100px otherwise):
+   the wait goes under the number, so the waiting team keeps the biggest number.
+   At 100px group names are in normal case, so the count still shows.
 
 Unchanged: the four groups and their order, "Hide completed" and its "3 of 5
 teams" (hidden only in compact), the colour key, the countdown and its clock,
 status colours, polling, no motion, tablet, phone, Pit floor.
 
-## Fit, measured on the mocks (3 to 6 teams a panel)
+## Fit, measured on the built page (3 to 6 teams a panel)
 
 | Window | 19 panels | 24 panels |
 |---|---|---|
-| 1920 × 1080 | all fit; numbers 21px or more | all fit; numbers 15px or more |
+| 1920 × 1080 | all fit; numbers 20px or more | all fit; numbers 16px or more |
 | 1920 × 945 (toolbar showing) | all fit | — |
 | 1536 × 864 and 1536 × 730 | all fit; numbers 16px or more | — |
-| 1366 × 650 | all on screen; 3 panels scroll inside themselves | all on screen; about 11 scroll inside |
+| 1366 × 650 | all on screen; 3 panels scroll inside themselves | all on screen; 8 scroll inside |
 
 - 19 panels with 8 teams each also fit at 1920 × 1080.
 - The page never scrolls. A panel with too many teams scrolls inside itself, the
