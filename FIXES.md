@@ -4,9 +4,10 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-12-24 | [Pit floor: a shared pit had no warning border](#pit-floor-a-shared-pit-had-no-warning-border-2026-12-24) | `47d466f` | Not needed (border only) | Not released |
-| 2026-12-24 | [Pit floor: tiles covered the next column](#pit-floor-tiles-covered-the-next-column-2026-12-24) | `5a702d5` | Not yet (375 preview only) | Not released |
-| 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Not released |
+| 2026-12-24 | [Judging Board: two rows from 13 panels (2.3.2)](#judging-board-two-rows-from-13-panels-232-2026-12-24) | `0c69f47` | Not needed (phone layout unchanged) | Not released |
+| 2026-12-24 | [Pit floor: a shared pit had no warning border](#pit-floor-a-shared-pit-had-no-warning-border-2026-12-24) | `47d466f` | Not needed (border only) | Live in 2.3.1 (PR #28, 2026-12-24) |
+| 2026-12-24 | [Pit floor: tiles covered the next column](#pit-floor-tiles-covered-the-next-column-2026-12-24) | `5a702d5` | Not yet (375 preview only) | Live in 2.3.1 (PR #28, 2026-12-24) |
+| 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Live in 2.3.1 (PR #28, 2026-12-24) |
 | 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Live in 2.3.0 (PR #27, 2026-12-23) |
 | 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
@@ -42,6 +43,41 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 ---
 
+## Judging Board: two rows from 13 panels (2.3.2) (2026-12-24)
+
+### Problem / request
+
+The live event has 19 panels. At 1920 × 1080 only 16 fitted on the Judging Board and the rest needed sideways scrolling; panel and judge names were cut short, while about half the height was empty. The user wants every panel on one screen.
+
+### Cause
+
+2.3.0 put every panel in one line, for 9 to 12 panels. Columns stop shrinking at 104px, so past 16 of them the line is wider than the screen.
+
+### Fix
+
+- From 13 panels (an Unassigned column counts as one) By panel is two rows, filled left to right: 19 panels are 10 and 9. With 12 or fewer nothing changes.
+- The limit is in one place, `panelColumns()` in `boardLogic.ts`.
+- A team asking for a judge is still a solid orange card: number left, wait right, name under them. A wait with hours takes the name's line.
+- Judges are on one line in each panel; a name that is cut short shows whole on hover.
+- On a window 1500px wide or less, or 900px high or less, spacing is tighter and the requested card drops the team name. In very narrow panels the wait goes under the number.
+- The four groups, Hide completed, the colour key, the 10-minute orange card and its countdown work as before. Tablet, phone and Pit floor are unchanged.
+- Board components and styles only: no API, type or store change.
+
+### Testing
+
+Reproduced first on a made-up 19-panel event. The new tests for the limit and the two-row markup failed on the old code.
+
+- `npm test` 2124 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
+- Chrome, 19 panels with 3 to 6 teams: 1920 × 1080, 1920 × 945, 1536 × 864, 1536 × 730, 2560 × 1440 and 80% zoom: all panels on screen, nothing scrolls. 19 panels with 8 teams each and 24 panels also fit at 1920 × 1080.
+- 1366 × 650: all panels on screen; 3 of 19 and 8 of 24 scroll inside themselves.
+- An 8-character number with a 531h 41m wait: no overlap at 1920 or 1366. Light and dark, Hide completed, and a booking turning orange with the page left open.
+- Compared with the old code, pixel for pixel: 9 and 12 panels, tablet, phone, and a Pit floor of 116 pits: identical.
+- Not checked: Safari, Windows, a real iPad, the event laptop.
+
+### Commit
+
+`0c69f47`. Design: `design/board-many-panels/PROMPT.md`, option B on the design canvas.
+
 ## Pit floor: a shared pit had no warning border (2026-12-24)
 
 ### Problem / request
@@ -66,7 +102,7 @@ New test, failing on the old code: the shared tile's rule sets the full border.
 
 ### Commit / status
 
-`47d466f`. Local, not released.
+`47d466f`. Live in 2.3.1 (PR #28, 2026-12-24).
 
 ---
 
@@ -103,7 +139,7 @@ New tests, three of them failing on the old code: the capped track, the stacked 
 
 ### Commit / status
 
-`5a702d5`. Local, not released. Design: option B (Stacked), on the design canvas.
+`5a702d5`. Live in 2.3.1 (PR #28, 2026-12-24). Design: option B (Stacked), on the design canvas.
 
 ---
 
@@ -136,7 +172,7 @@ New tests, written first and failing on the old code (the logic file as a whole,
 
 ### Commit / status
 
-`d8cbbfc`. Local, not released. Design and plan: `design/board-booked-soon/PROMPT.md`.
+`d8cbbfc`. Live in 2.3.1 (PR #28, 2026-12-24). Design and plan: `design/board-booked-soon/PROMPT.md`.
 
 ---
 

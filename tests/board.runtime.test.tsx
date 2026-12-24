@@ -352,3 +352,40 @@ test("both keys have the booked-soon entry, the top one after Requesting a judge
   const phoneKey = markup.split('<p class="bd-pkey">')[1].split("</p>")[0];
   assert.match(phoneKey, /bd-s-soon.*Booked, 10 min or less/);
 });
+
+/* ---- two rows from 13 panels (design/board-many-panels) --------------------- */
+
+const panelsOf = (n: number): PublicPanel[] =>
+  Array.from({ length: n }, (_, i) => ({ ...panel, id: `p${i + 1}`, name: `Panel ${i + 1}`, sort_order: i + 1 }));
+const holder = (markup: string) => /<div class="bd-panels[^>]*>/.exec(markup)?.[0];
+
+test("two rows: 12 panels or fewer are drawn as before; 13 or more carry bd-two and the column count", () => {
+  for (const n of [9, 12]) assert.equal(holder(board(appState([team("1101")], [], panelsOf(n)))), '<div class="bd-panels">');
+  for (const [n, cols] of [[13, 7], [19, 10]]) {
+    assert.equal(holder(board(appState([team("1101")], [], panelsOf(n)))), `<div class="bd-panels bd-two" style="--bd-cols:${cols}">`);
+  }
+});
+
+test("two rows: an Unassigned column counts as a panel", () => {
+  const markup = board(appState([team("3007", { panel_id: null })], [], panelsOf(12)));
+  assert.equal(holder(markup), '<div class="bd-panels bd-two" style="--bd-cols:7">');
+});
+
+test("two rows: at 19 panels the group order, Hide completed and the countdown are unchanged", () => {
+  const state = appState(
+    [team("1101"), team("2202"), team("3303"), team("4404")],
+    [
+      req("1101", { status: "requested" }),
+      booked("2202", bangkok(20, "11:30")),
+      req("4404", { status: "completed", finished_at: ago(30) }),
+    ],
+    panelsOf(19),
+  );
+  const first = (markup: string) => markup.split('aria-labelledby="bd-pn-p1"')[1].split("</section>")[0];
+  const all = first(boardAt(AT, state));
+  assert.deepEqual([...all.matchAll(/<h3 class="bd-gl">([^<]*)/g)].map((m) => m[1].trim()), ["In the queue", "Booked", "Not interviewed", "Finished"]);
+  assert.match(tileOf(all, "2202"), /bd-s-soon.*in 7 min/);
+  const hidden = first(board(state, { hideDone: true }));
+  assert.doesNotMatch(hidden, /4404|Finished/);
+  assert.match(hidden, /3 of 4 teams/);
+});

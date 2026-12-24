@@ -105,6 +105,11 @@ export function groupByPanel(panels: PublicPanel[], teams: Team[], requests: Req
   return groups;
 }
 
+/** By panel's columns when the panels take two rows (13 or more), else null: one row. */
+export function panelColumns(count: number): number | null {
+  return count > 12 ? Math.ceil(count / 2) : null;
+}
+
 export type Section = { label: string; tiles: TileData[] };
 
 /** A panel's tiles (already in boardOrder) under their four headings; an empty one is left out. */
