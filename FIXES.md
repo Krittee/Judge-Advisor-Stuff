@@ -4,6 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
+| 2026-12-24 | [Pit floor: a shared pit had no warning border](#pit-floor-a-shared-pit-had-no-warning-border-2026-12-24) | `47d466f` | Not needed (border only) | Not released |
 | 2026-12-24 | [Pit floor: tiles covered the next column](#pit-floor-tiles-covered-the-next-column-2026-12-24) | `5a702d5` | Not yet (375 preview only) | Not released |
 | 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Not released |
 | 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Live in 2.3.0 (PR #27, 2026-12-23) |
@@ -38,6 +39,34 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 | 2026-10-31 | [Referee console scrolls the whole page on iPhone Safari](#referee-console-scrolls-the-whole-page-on-iphone-safari-2026-10-31) | `4415991` | Not yet | Live in 2.0.1 |
 | 2026-10-31 | [Referee Today tab: show only today's flags](#referee-today-tab-show-only-todays-flags-2026-10-31) | `e465303` | Yes | Live in 2.0.1 |
 | 2026-10-31 | [JA phone Sections sheet was empty](#ja-phone-sections-sheet-was-empty-2026-10-31) | `cfd7eb5` | Yes | Live in 2.0.1 |
+
+---
+
+## Pit floor: a shared pit had no warning border (2026-12-24)
+
+### Problem / request
+
+A pit given to two teams should stand out with a yellow border on the Judging Board's Pit floor. It had no border at all. Found while checking the entry below; it was already so in 2.3.0.
+
+### Cause
+
+The ring around a pit takes its division's colour, and a shared tile has no single division. With that colour unset the whole border rule was dropped, so the yellow set after it had no border to colour.
+
+### Fix
+
+The shared tile sets its whole border itself: 3px, yellow (`--caution`). Nothing else changed.
+
+### Testing
+
+New test, failing on the old code: the shared tile's rule sets the full border.
+
+- `npm test` 2119 pass, 0 fail, 1 skipped (Postgres); `npm run typecheck` and `npm run lint` clean.
+- Browser at 1920 × 1080, invented teams, stacked and one-line tiles, dark and light, completed teams shown and hidden: the shared pit has its yellow border and both numbers fit; every normal pit keeps its division ring, the empty pit its dashed line, and a hidden completed pit stays invisible.
+- Not checked: Safari, a real iPhone or iPad.
+
+### Commit / status
+
+`47d466f`. Local, not released.
 
 ---
 
