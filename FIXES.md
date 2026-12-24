@@ -4,6 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
+| 2026-12-24 | [Pit floor: tiles covered the next column](#pit-floor-tiles-covered-the-next-column-2026-12-24) | `5a702d5` | Not yet (375 preview only) | Not released |
 | 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Not released |
 | 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Live in 2.3.0 (PR #27, 2026-12-23) |
 | 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
@@ -37,6 +38,43 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 | 2026-10-31 | [Referee console scrolls the whole page on iPhone Safari](#referee-console-scrolls-the-whole-page-on-iphone-safari-2026-10-31) | `4415991` | Not yet | Live in 2.0.1 |
 | 2026-10-31 | [Referee Today tab: show only today's flags](#referee-today-tab-show-only-todays-flags-2026-10-31) | `e465303` | Yes | Live in 2.0.1 |
 | 2026-10-31 | [JA phone Sections sheet was empty](#ja-phone-sections-sheet-was-empty-2026-10-31) | `cfd7eb5` | Yes | Live in 2.0.1 |
+
+---
+
+## Pit floor: tiles covered the next column (2026-12-24)
+
+### Problem / request
+
+On the Judging Board's Pit floor with 9 columns (A to I), tiles were wider than their column and covered the next one. "Complete" and "Booked 1:00 PM" were cut off, and column A ran out of the floor box. Seen at 1920 × 1080, 1366 × 650 and 375 × 812, in 2.3.0 and before the 2.3.1 work.
+
+### Cause
+
+- The grid holding a column's tiles (`.bd-fg`) had no column track, so each tile grew to the width of its content: 236px in a 188px column at 1920.
+- Capping the width alone was not enough. Pit code, number and status on one line need up to about 440 units and the tile was drawn for 340, so 33 of 68 tiles still spilled.
+
+### Fix
+
+- A tile can no longer be wider than its column.
+- In a column under about 430px (5 or more columns at 1920) the tile stacks: team number with the pit code at the right, status and time on a line below. The text is also larger: at 1366 with 9 columns the status is 10.9px, up from 6.7px.
+- With 4 columns or fewer at 1920 the tile is still one line.
+- Phones use the stacked tile too; their status text also spilled.
+- A long team number shrinks to fit, as on By panel.
+- Every column stays on one row, however many there are. By panel is unchanged.
+- Stacked tiles are taller, so at 1366 × 650 the page scrolls once columns have more than about 8 pits.
+
+### Testing
+
+New tests, three of them failing on the old code: the capped track, the stacked tile, the number's length on the tile; and a guard that the floor stays on one row. They check the style rules and markup, since the test suite cannot measure layout.
+
+- `npm test` 2118 pass, 0 fail, 1 skipped (Postgres); `npm run typecheck` and `npm run lint` clean.
+- Browser, invented teams, the longest status texts and numbers up to 12 characters, measured at 3, 4, 5, 9, 10, 12 and 16 columns at 1920 × 1080, 1366 × 650, 3840 × 2160 and 375 × 812: no tile wider than its column, no text cut or overlapping, all columns on one row. From 12 columns at 1366 the status text is under 8px.
+- Looked at with 9 columns: light at 1366 × 650, dark at 1920 × 1080 and 375 × 812, with a shared pit and an empty pit.
+- By panel at 1366 × 650: all 857 elements in the same place, size and colour with and without the pit floor styles.
+- Not checked: Safari, a real iPhone or iPad, the event laptop.
+
+### Commit / status
+
+`5a702d5`. Local, not released. Design: option B (Stacked), on the design canvas.
 
 ---
 
