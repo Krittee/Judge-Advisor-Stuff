@@ -59,11 +59,11 @@ Teams with a booked interview slot were mixed in with the teams that had not ask
 
 ### Testing
 
-The new tests failed on the old code: the groups, 10:01 and 10:00 before the slot, "now", late, tomorrow at the same clock time, an earlier day, across midnight, and a missing or unreadable slot time.
+New tests, written first and failing on the old code (the logic file as a whole, since the countdown function did not exist yet): the groups, 10:01 and 10:00 before the slot, "now", late, tomorrow at the same clock time, an earlier day, across midnight, and a missing or unreadable slot time.
 
 - `npm test` 2114 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
 - Chrome, 9 panels with invented teams, 1920 × 1080 and 1366 × 650, dark and light: no page scroll. At 1366 × 650 long columns scroll inside themselves, as before; the new group heading makes them slightly longer.
-- Left open with no new data, a team turned orange 10 seconds after its 10-minute mark, and went to "3 min late" on the next tick.
+- Left open with no new data, a team turned orange on its own on the real clock, and, with the page's clock moved forward, within 10 seconds of its 10-minute mark; "3 min late" came on the next tick. This is a browser check: the test suite has no DOM to run the timer.
 - Pit floor: every element in the same place and size as in 2.3.0, at three window sizes.
 - Not checked: Safari, a real iPhone or iPad, the event laptop.
 
