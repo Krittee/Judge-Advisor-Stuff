@@ -111,7 +111,7 @@ export function hasNearbyBooking(
  * to 3 minutes; a team needs long enough to walk across a hall whatever
  * the grid says. Tune it here — this is the only place it is decided.
  */
-export const BOOKING_SOON_MINUTES = 15;
+export const BOOKING_SOON_MINUTES = 10;
 
 export type BookingUrgency = "later" | "soon" | "due";
 
