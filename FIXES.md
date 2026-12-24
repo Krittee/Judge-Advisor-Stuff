@@ -4,6 +4,7 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
+| 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Not released |
 | 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Live in 2.3.0 (PR #27, 2026-12-23) |
 | 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
@@ -36,6 +37,39 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 | 2026-10-31 | [Referee console scrolls the whole page on iPhone Safari](#referee-console-scrolls-the-whole-page-on-iphone-safari-2026-10-31) | `4415991` | Not yet | Live in 2.0.1 |
 | 2026-10-31 | [Referee Today tab: show only today's flags](#referee-today-tab-show-only-todays-flags-2026-10-31) | `e465303` | Yes | Live in 2.0.1 |
 | 2026-10-31 | [JA phone Sections sheet was empty](#ja-phone-sections-sheet-was-empty-2026-10-31) | `cfd7eb5` | Yes | Live in 2.0.1 |
+
+---
+
+## Judging Board: booked slots stand out (2.3.1) (2026-12-24)
+
+### Problem / request
+
+Teams with a booked interview slot were mixed in with the teams that had not asked for anything, and nothing on the board showed that a slot was about to start.
+
+### Fix
+
+- By panel has a fourth group, Booked, between In the queue and Not interviewed, in slot-time order. Not interviewed now holds only teams that have neither asked nor booked.
+- From exactly 10 minutes before its slot a booked team becomes a card with an orange outline: the number, the slot time and "in 7 min". Then "now", then "9 min late", until someone starts, moves or cancels the booking. A slot missed on an earlier day just says "late".
+- It changes by itself while the board is open, within about 15 seconds. Full date and time are compared, so tomorrow's 11:30 stays grey today.
+- Solid orange still means only a team waiting for a judge now, and the big waiting number counts only those.
+- The colour key has a new entry, "Booked, 10 min or less". Up to 1500px wide the words "What the colours mean" are hidden (kept for a screen reader) so the key stays on one line.
+- The 10 minutes is the app's existing `BOOKING_SOON_MINUTES`, which was 15 and which no page was showing.
+- A booking with an unreadable slot time used to crash the board; it now shows as a plain booked team, last in the group.
+- Display only: no API, type or store change. The Pit floor is unchanged.
+
+### Testing
+
+The new tests failed on the old code: the groups, 10:01 and 10:00 before the slot, "now", late, tomorrow at the same clock time, an earlier day, across midnight, and a missing or unreadable slot time.
+
+- `npm test` 2114 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
+- Chrome, 9 panels with invented teams, 1920 × 1080 and 1366 × 650, dark and light: no page scroll. At 1366 × 650 long columns scroll inside themselves, as before; the new group heading makes them slightly longer.
+- Left open with no new data, a team turned orange 10 seconds after its 10-minute mark, and went to "3 min late" on the next tick.
+- Pit floor: every element in the same place and size as in 2.3.0, at three window sizes.
+- Not checked: Safari, a real iPhone or iPad, the event laptop.
+
+### Commit / status
+
+`d8cbbfc`. Local, not released. Design and plan: `design/board-booked-soon/PROMPT.md`.
 
 ---
 
