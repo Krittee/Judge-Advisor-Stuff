@@ -1,3 +1,6 @@
+import { formatMinutes } from "@/components/ui";
+import { bookingUrgency } from "@/lib/data";
+import { dayPrefix } from "@/lib/stepTimes";
 import type { Status } from "@/lib/status";
 import { compareTeamNumbers } from "@/lib/teamNumber";
 import type { PublicPanel, RequestRow, Team } from "@/lib/types";
@@ -47,7 +50,8 @@ export function tileFor(team: Team, r: RequestRow | undefined): TileData {
     team,
     status: r.status,
     since: r.started_at ?? r.acknowledged_at ?? r.requested_at ?? null,
-    slotStart: r.status === "scheduled" ? (r.slot_start ?? null) : null,
+    // An unreadable time counts as none: formatting one would throw.
+    slotStart: r.status === "scheduled" && Number.isFinite(at(r.slot_start)) ? r.slot_start : null,
     requestedAt: r.requested_at ?? null,
   };
 }
@@ -103,13 +107,27 @@ export function groupByPanel(panels: PublicPanel[], teams: Team[], requests: Req
 
 export type Section = { label: string; tiles: TileData[] };
 
-/** A panel's tiles (already in boardOrder) under their three headings; an empty one is left out. */
+/** A panel's tiles (already in boardOrder) under their four headings; an empty one is left out. */
 export function tileSections(tiles: TileData[]): Section[] {
   const at = (s: Status | null) =>
-    s === "completed" ? 2 : s === "requested" || s === "acknowledged" || s === "interviewing" ? 0 : 1;
-  return ["In the queue", "Not interviewed", "Finished"]
+    s === "completed" ? 3 : s === "scheduled" ? 1 : s === "requested" || s === "acknowledged" || s === "interviewing" ? 0 : 2;
+  return ["In the queue", "Booked", "Not interviewed", "Finished"]
     .map((label, i) => ({ label, tiles: tiles.filter((t) => at(t.status) === i) }))
     .filter((s) => s.tiles.length);
+}
+
+/**
+ * What a booked tile says about its slot once it is coming due, else null:
+ * "in 7 min", "now", "9 min late", or just "late" for an earlier day.
+ */
+export function slotCountdown(slotStart: string | null, now: number): string | null {
+  if (!slotStart || bookingUrgency(slotStart, now) === "later") return null;
+  const left = Date.parse(slotStart) - now;
+  // Ahead first: a slot just past midnight is on another day, and still minutes away.
+  if (left > 0) return `in ${Math.ceil(left / 60000)} min`;
+  if (dayPrefix(slotStart, now)) return "late";
+  const late = Math.floor(-left / 60000);
+  return late ? `${formatMinutes(late)} late` : "now";
 }
 
 export type Marker = "full" | "half" | "hollow";

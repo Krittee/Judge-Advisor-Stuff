@@ -15,6 +15,7 @@ import {
   markerKey,
   notebookMarker,
   plural,
+  slotCountdown,
   statusClass,
   tileSections,
   waitParts,
@@ -22,7 +23,7 @@ import {
   type PanelGroup,
   type TileData,
 } from "./boardLogic";
-import { TileTime, useMinutes } from "./TileTime";
+import { TileTime, trimmable, useMinutes, useTick } from "./TileTime";
 
 /**
  * The Live board, drawn ("Panel columns, refined", design/board-redesign/; By
@@ -33,7 +34,8 @@ import { TileTime, useMinutes } from "./TileTime";
  * props, so the page keeps the polling and this can be rendered to markup.
  * Styles are the `bd-*` ones under `.board` in globals.css.
  *
- * No motion anywhere: waiting stands out by fill, size and position.
+ * No motion anywhere: waiting stands out by fill, size and position, and a
+ * booking coming due by its orange outline and countdown.
  */
 
 export type BoardTab = "queue" | "pits";
@@ -150,6 +152,10 @@ export function BoardView({ state, online, view, hideDone, onView, onHideDone }:
             </div>
             <p className="bd-pkey">
               <StatusSwatches />
+              <span className="bd-ki">
+                <i className="bd-sw bd-s-soon" aria-hidden="true" />
+                Booked, 10 min or less
+              </span>
             </p>
           </>
         )}
@@ -257,11 +263,7 @@ function TileView({ tile, categories, first }: { tile: TileData; categories: Tea
   // --num-len drives the fit-to-tile shrink of .bd-n (globals.css): a plain
   // size reads a 4-digit number fine but clips a longer one (a real
   // 6-character number was cut to its first five).
-  const reserve = tile.slotStart
-    ? slotLabel(tile.slotStart).length + 1
-    : tile.since && status && status !== "completed"
-      ? ELAPSED_CHARS
-      : 0;
+  const reserve = tile.since && status && status !== "completed" ? ELAPSED_CHARS : 0;
   const style = { "--num-len": team.number.length, "--bd-rc": reserve } as CSSProperties;
   // The row shows only the number and time: the rest is here on hover.
   const title = `${team.number} · ${team.name} · ${meta ? meta.short : "Not yet"}`;
@@ -289,18 +291,71 @@ function TileView({ tile, categories, first }: { tile: TileData; categories: Tea
     );
   }
 
+  const row = { tile, className: cls, style, title, word: meta ? meta.short : "Not yet", name };
+  return status === "scheduled" ? <BookedTile {...row} /> : <RowTile {...row} />;
+}
+
+type RowProps = {
+  tile: TileData;
+  className: string;
+  style: CSSProperties;
+  title: string;
+  word: string;
+  name: ReactNode;
+  now?: number;
+  countdown?: string | null;
+};
+
+/** A tile that is not waiting for a judge: number, time, status word, name. */
+function RowTile({ tile, className, style, title, word, name, now, countdown }: RowProps) {
+  const late = countdown?.endsWith(" late");
   return (
-    <li className={cls} style={style} title={title}>
+    <li className={className} style={style} title={title}>
       <div className="bd-tr">
         {/* The box a row's number shrinks to; not there at all on a phone. */}
         <span className="bd-nbx">
-          <span className="bd-n">{team.number}</span>
+          <span className="bd-n">{tile.team.number}</span>
         </span>
-        <TileTime tile={tile} className="bd-tt" />
+        <TileTime tile={tile} className="bd-tt" now={now} />
       </div>
-      <div className="bd-st">{meta ? meta.short : "Not yet"}</div>
+      <div className="bd-st">
+        {countdown ? (
+          <>
+            <span className="bd-vh">{word} </span>
+            {/* A narrow column reads "in 7m" and "9m late". */}
+            {trimmable(late ? countdown.slice(0, -5) : countdown)}
+            {late ? " late" : null}
+          </>
+        ) : (
+          word
+        )}
+      </div>
       {name}
     </li>
+  );
+}
+
+/**
+ * A held booking, which turns into an orange card as its slot comes up. It
+ * reads the clock itself, once a render, so its colour, text and reserve agree.
+ */
+function BookedTile(row: RowProps) {
+  useTick();
+  const now = Date.now();
+  const { slotStart, since } = row.tile;
+  const time = slotStart ? slotLabel(slotStart, now) : null;
+  const countdown = slotCountdown(slotStart, now);
+  const style = { ...row.style, "--bd-rc": time ? time.length + 1 : since ? ELAPSED_CHARS : 0 } as CSSProperties;
+
+  return (
+    <RowTile
+      {...row}
+      now={now}
+      countdown={countdown}
+      className={countdown ? row.className.replace("bd-s-bk", "bd-s-soon") : row.className}
+      style={style}
+      title={countdown ? `${row.title} ${time}, ${countdown}` : row.title}
+    />
   );
 }
 
@@ -361,6 +416,7 @@ function MarkerDot({ marker, label }: { marker: Marker; label: string }) {
 function ColourKey({ categories, divisions, used }: { categories: TeamCategoryView[]; divisions: string[]; used: string[] }) {
   const statuses: [string, string][] = [
     ["bd-s-req", "Requesting a judge"],
+    ["bd-s-soon", "Booked, 10 min or less"],
     ["bd-s-en", "Judges on the way"],
     ["bd-s-int", "Interviewing"],
     ["bd-s-bk", "Booked slot"],

@@ -14,6 +14,10 @@ const now = Date.parse("2026-05-01T10:00:00.000Z");
 const at = (offsetMinutes: number) =>
   new Date(now + offsetMinutes * 60_000).toISOString();
 
+test("the warning starts 10 minutes before", () => {
+  assert.equal(BOOKING_SOON_MINUTES, 10);
+});
+
 test("a booking far out is not warned about", () => {
   assert.equal(bookingUrgency(at(BOOKING_SOON_MINUTES + 1), now), "later");
   assert.equal(bookingUrgency(at(120), now), "later");
@@ -41,5 +45,6 @@ test("the warning window moves with the clock, not with the render", () => {
   const slot = at(20);
   assert.equal(bookingUrgency(slot, now), "later");
   assert.equal(bookingUrgency(slot, now + 10 * 60_000), "soon");
+  assert.equal(bookingUrgency(slot, now + 10 * 60_000 - 1000), "later");
   assert.equal(bookingUrgency(slot, now + 25 * 60_000), "due");
 });

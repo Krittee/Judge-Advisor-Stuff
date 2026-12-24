@@ -4,7 +4,10 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 | Date | Fix | Commit | iPhone checked | Status |
 |---|---|---|---|---|
-| 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Not released |
+| 2026-12-24 | [Pit floor: a shared pit had no warning border](#pit-floor-a-shared-pit-had-no-warning-border-2026-12-24) | `47d466f` | Not needed (border only) | Not released |
+| 2026-12-24 | [Pit floor: tiles covered the next column](#pit-floor-tiles-covered-the-next-column-2026-12-24) | `5a702d5` | Not yet (375 preview only) | Not released |
+| 2026-12-24 | [Judging Board: booked slots stand out (2.3.1)](#judging-board-booked-slots-stand-out-231-2026-12-24) | `d8cbbfc` | Not yet (375 preview only) | Not released |
+| 2026-12-23 | [Judging Board: every panel in one window (2.3)](#judging-board-every-panel-in-one-window-23-2026-12-23) | `f7af94e` | Not yet (375 preview only) | Live in 2.3.0 (PR #27, 2026-12-23) |
 | 2026-12-02 | [Awards side panel: referee flags in full (2.2.7)](#awards-side-panel-referee-flags-in-full-227-2026-12-02) | `5c01379` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-02 | [Awards: nominee rows squeezed in Blended halves (2.2.7)](#awards-nominee-rows-squeezed-in-blended-halves-227-2026-12-02) | `fef2a1f` | iPhone Simulator only | Live in 2.2.7 (PR #26, 2026-12-02) |
 | 2026-12-01 | [Interview language big on the judge Queue (2.2.6)](#interview-language-big-on-the-judge-queue-226-2026-12-01) | `88bbd81` | iPhone Simulator only | Live in 2.2.6 (PR #25, 2026-12-01) |
@@ -39,6 +42,104 @@ Every bug fix or small change made since Version 2.0 went live, newest first. Ea
 
 ---
 
+## Pit floor: a shared pit had no warning border (2026-12-24)
+
+### Problem / request
+
+A pit given to two teams should stand out with a yellow border on the Judging Board's Pit floor. It had no border at all. Found while checking the entry below; it was already so in 2.3.0.
+
+### Cause
+
+The ring around a pit takes its division's colour, and a shared tile has no single division. With that colour unset the whole border rule was dropped, so the yellow set after it had no border to colour.
+
+### Fix
+
+The shared tile sets its whole border itself: 3px, yellow (`--caution`). Nothing else changed.
+
+### Testing
+
+New test, failing on the old code: the shared tile's rule sets the full border.
+
+- `npm test` 2119 pass, 0 fail, 1 skipped (Postgres); `npm run typecheck` and `npm run lint` clean.
+- Browser at 1920 × 1080, invented teams, stacked and one-line tiles, dark and light, completed teams shown and hidden: the shared pit has its yellow border and both numbers fit; every normal pit keeps its division ring, the empty pit its dashed line, and a hidden completed pit stays invisible.
+- Not checked: Safari, a real iPhone or iPad.
+
+### Commit / status
+
+`47d466f`. Local, not released.
+
+---
+
+## Pit floor: tiles covered the next column (2026-12-24)
+
+### Problem / request
+
+On the Judging Board's Pit floor with 9 columns (A to I), tiles were wider than their column and covered the next one. "Complete" and "Booked 1:00 PM" were cut off, and column A ran out of the floor box. Seen at 1920 × 1080, 1366 × 650 and 375 × 812, in 2.3.0 and before the 2.3.1 work.
+
+### Cause
+
+- The grid holding a column's tiles (`.bd-fg`) had no column track, so each tile grew to the width of its content: 236px in a 188px column at 1920.
+- Capping the width alone was not enough. Pit code, number and status on one line need up to about 440 units and the tile was drawn for 340, so 33 of 68 tiles still spilled.
+
+### Fix
+
+- A tile can no longer be wider than its column.
+- In a column under about 430px (5 or more columns at 1920) the tile stacks: team number with the pit code at the right, status and time on a line below. The text is also larger: at 1366 with 9 columns the status is 10.9px, up from 6.7px.
+- With 4 columns or fewer at 1920 the tile is still one line.
+- Phones use the stacked tile too; their status text also spilled.
+- A long team number shrinks to fit, as on By panel.
+- Every column stays on one row, however many there are. By panel is unchanged.
+- Stacked tiles are taller, so at 1366 × 650 the page scrolls once columns have more than about 8 pits.
+
+### Testing
+
+New tests, three of them failing on the old code: the capped track, the stacked tile, the number's length on the tile; and a guard that the floor stays on one row. They check the style rules and markup, since the test suite cannot measure layout.
+
+- `npm test` 2118 pass, 0 fail, 1 skipped (Postgres); `npm run typecheck` and `npm run lint` clean.
+- Browser, invented teams, the longest status texts and numbers up to 12 characters, measured at 3, 4, 5, 9, 10, 12 and 16 columns at 1920 × 1080, 1366 × 650, 3840 × 2160 and 375 × 812: no tile wider than its column, no text cut or overlapping, all columns on one row. From 12 columns at 1366 the status text is under 8px.
+- Looked at with 9 columns: light at 1366 × 650, dark at 1920 × 1080 and 375 × 812, with a shared pit and an empty pit.
+- By panel at 1366 × 650: all 857 elements in the same place, size and colour with and without the pit floor styles.
+- Not checked: Safari, a real iPhone or iPad, the event laptop.
+
+### Commit / status
+
+`5a702d5`. Local, not released. Design: option B (Stacked), on the design canvas.
+
+---
+
+## Judging Board: booked slots stand out (2.3.1) (2026-12-24)
+
+### Problem / request
+
+Teams with a booked interview slot were mixed in with the teams that had not asked for anything, and nothing on the board showed that a slot was about to start.
+
+### Fix
+
+- By panel has a fourth group, Booked, between In the queue and Not interviewed, in slot-time order. Not interviewed now holds only teams that have neither asked nor booked.
+- From exactly 10 minutes before its slot a booked team becomes a card with an orange outline: the number, the slot time and "in 7 min". Then "now", then "9 min late", until someone starts, moves or cancels the booking. A slot missed on an earlier day just says "late".
+- It changes by itself while the board is open, within about 15 seconds. Full date and time are compared, so tomorrow's 11:30 stays grey today.
+- Solid orange still means only a team waiting for a judge now, and the big waiting number counts only those.
+- The colour key has a new entry, "Booked, 10 min or less". Up to 1500px wide the words "What the colours mean" are hidden (kept for a screen reader) so the key stays on one line.
+- The 10 minutes is the app's existing `BOOKING_SOON_MINUTES`, which was 15 and which no page was showing.
+- A booking with an unreadable slot time used to crash the board; it now shows as a plain booked team, last in the group.
+- Display only: no API, type or store change. The Pit floor is unchanged.
+
+### Testing
+
+New tests, written first and failing on the old code (the logic file as a whole, since the countdown function did not exist yet): the groups, 10:01 and 10:00 before the slot, "now", late, tomorrow at the same clock time, an earlier day, across midnight, and a missing or unreadable slot time.
+
+- `npm test` 2114 pass, 0 fail, 1 skipped (Postgres); `tsc` and `eslint` clean.
+- Chrome, 9 panels with invented teams, 1920 × 1080 and 1366 × 650, dark and light: no page scroll. At 1366 × 650 long columns scroll inside themselves, as before; the new group heading makes them slightly longer.
+- Left open with no new data, a team turned orange on its own on the real clock, and, with the page's clock moved forward, within 10 seconds of its 10-minute mark; "3 min late" came on the next tick. This is a browser check: the test suite has no DOM to run the timer.
+- Pit floor: every element in the same place and size as in 2.3.0, at three window sizes.
+- Not checked: Safari, a real iPhone or iPad, the event laptop.
+
+### Commit / status
+
+`d8cbbfc`. Local, not released. Design and plan: `design/board-booked-soon/PROMPT.md`.
+
+---
+
 ## Judging Board: every panel in one window (2.3) (2026-12-23)
 
 ### Problem / request
@@ -69,7 +170,7 @@ Reproduced first on a made-up 9-panel event: 1748px tall at 1920 × 1080, and th
 
 ### Commit / status
 
-`f7af94e`. Local, not released. Design and plan: `design/board-one-screen/PROMPT.md`.
+`f7af94e`. Live in 2.3.0 (PR #27, 2026-12-23). Design and plan: `design/board-one-screen/PROMPT.md`.
 
 ---
 
