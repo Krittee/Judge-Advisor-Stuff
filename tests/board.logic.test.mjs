@@ -13,6 +13,7 @@ import {
   backLinkFor,
   tileSections,
   slotCountdown,
+  panelColumns,
 } from "../src/components/board/boardLogic";
 
 /* The Live board's decisions, apart from how it is drawn: the tile order, the
@@ -458,4 +459,29 @@ test("the way back: each role's own screen, anyone else Home", () => {
   assert.deepEqual(backLinkFor("referee"), { href: "/referee", label: "Referee" });
   assert.deepEqual(backLinkFor("team"), { href: "/", label: "Home" });
   assert.deepEqual(backLinkFor("public"), { href: "/", label: "Home" });
+});
+
+test("two rows from 13 panels: the columns are half the count, rounded up", () => {
+  for (const [count, columns] of [[0, null], [9, null], [12, null], [13, 7], [19, 10], [24, 12]]) {
+    assert.equal(panelColumns(count), columns, `${count} panels`);
+  }
+});
+
+test("two rows: every .bd-two rule is inside a min-width 1200px query, so tablet and phone cannot be reached", () => {
+  // Cut out each such @media block by matching braces; no .bd-two may be left over.
+  let rest = bare;
+  const opener = /@media \(min-width: 1200px\)[^{]*\{/;
+  let inside = "";
+  for (let m = opener.exec(rest); m; m = opener.exec(rest)) {
+    let depth = 1;
+    let i = m.index + m[0].length;
+    for (; depth; i++) depth += rest[i] === "{" ? 1 : rest[i] === "}" ? -1 : 0;
+    // Every query in the list must carry the 1200px floor: a bare comma branch would reach a phone.
+    const branches = m[0].slice("@media ".length, -1).split(",");
+    for (const b of branches) assert.match(b, /\(min-width: 1200px\)/);
+    inside += rest.slice(m.index, i);
+    rest = rest.slice(0, m.index) + rest.slice(i);
+  }
+  assert.match(inside, /\.bd-panels\.bd-two \{[^}]*repeat\(var\(--bd-cols\), minmax\(100px, 1fr\)\)/);
+  assert.doesNotMatch(rest, /bd-two/);
 });

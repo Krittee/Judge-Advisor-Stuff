@@ -14,6 +14,7 @@ import {
   groupByPanel,
   markerKey,
   notebookMarker,
+  panelColumns,
   plural,
   slotCountdown,
   statusClass,
@@ -60,6 +61,7 @@ export function BoardView({ state, online, view, hideDone, onView, onHideDone }:
   const done = state.requests.filter((r) => r.status === "completed").length;
 
   const back = backLinkFor(state.viewer.role);
+  const cols = panelColumns(groups.length);
 
   return (
     // By panel is held to the window's height; the pit floor stays free to grow.
@@ -145,7 +147,7 @@ export function BoardView({ state, online, view, hideDone, onView, onHideDone }:
           <>
             <ColourKey categories={state.categories} divisions={state.divisions} used={divisionsInUse(state.divisions, state.teams)} />
             {/* Unassigned, when there is one, comes last out of groupByPanel: the last column. */}
-            <div className="bd-panels">
+            <div className={`bd-panels${cols ? " bd-two" : ""}`} style={cols ? ({ "--bd-cols": cols } as CSSProperties) : undefined}>
               {groups.map((g) => (
                 <PanelCard key={g.panel?.id ?? "unassigned"} group={g} hideDone={hideDone} state={state} />
               ))}
