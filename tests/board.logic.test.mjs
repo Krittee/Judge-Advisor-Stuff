@@ -360,6 +360,29 @@ test("a long team number still fits its tile: --num-len drives the size inside a
   assert.match(bare, /100cqw/);
 });
 
+test("pit floor: the tile column is capped, so a tile cannot grow over the next column", () => {
+  assert.match(bare, /\.bd-fg \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
+});
+
+test("pit floor: a narrow column stacks the tile, status on its own line, phones included", () => {
+  const narrow = /@container \(max-width: max\(430px, 22\.4vw\)\) \{[^@]*?\n\}/.exec(bare)?.[0] ?? "";
+  assert.match(narrow, /\.bd-pit:not\(\.bd-pit--shared\) \{[^}]*flex-wrap: wrap/);
+  assert.match(narrow, /\.bd-ps \{[^}]*flex: 0 0 100%/);
+  const phone = bare.slice(bare.indexOf("@media (max-width: 767px)"));
+  assert.doesNotMatch(phone, /\.bd-(pit|pcode|pnum|ps)(?![\w-])/);
+});
+
+test("pit floor: still one row, however narrow", () => {
+  assert.match(bare, /\.bd-floor \{[^}]*grid-auto-flow: column/);
+  for (const [, body] of bare.matchAll(/\.bd-floor \{([^}]*)\}/g)) {
+    assert.doesNotMatch(body, /grid-template-columns|grid-auto-flow: (?!column)|flex-wrap/);
+  }
+});
+
+test("pit floor: a shared pit sets its whole border, since it has no division colour to inherit one from", () => {
+  assert.match(bare, /\.board \.bd-pit\.bd-pit--shared \{ border: 3px solid var\(--caution\); \}/);
+});
+
 test("the tiles never shrink below the mock's sizes on a laptop: the unit only scales up", () => {
   assert.match(bare, /--bd-u: max\(1px, calc\(100vw \/ 1920\)\)/);
 });
