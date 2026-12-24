@@ -81,3 +81,8 @@ test("a gap inside a row's span is still drawn as a real empty pit", () => {
   const markup = render(floor([team("1111A", "A1"), team("2222B", "A3")]));
   assert.equal((markup.match(/bd-pit--empty/g) ?? []).length, 1, "A2 is free and must read as free");
 });
+
+test("a tile's number says how long it is, so a long one shrinks instead of spilling", () => {
+  const markup = render(floor([team("88001W", "A1")]));
+  assert.match(markup, /class="bd-pnum" style="--num-len:6"/);
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { STATUS_META } from "@/lib/status";
 import { buildFloorPlan, comparePits, isMappablePit, parsePit } from "@/lib/pit";
 import type { AppState } from "@/lib/types";
@@ -226,7 +226,9 @@ function PitCell({
         {row}
         {position}
       </span>
-      <span className="bd-pnum">{team.number}</span>
+      <span className="bd-pnum" style={{ "--num-len": team.number.length } as CSSProperties}>
+        {team.number}
+      </span>
       {meta ? (
         <span className="bd-ps">
           {meta.short} <TileTime tile={tile} className="bd-pt" />
